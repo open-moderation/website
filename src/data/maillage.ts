@@ -89,5 +89,6 @@ export const sectorArticles: Record<string, string[]> = {
   '/dsa-compliance/notice-and-action': ['dsa-compliance-sme-guide', 'dsa-compliance-open-source-moderation', 'what-is-content-moderation'],
   '/use-cases/public-sector': ['social-media-moderation-guide', 'handle-negative-comments-trolls', 'dsa-compliance-sme-guide'],
   '/use-cases/luxury-fashion': ['instagram-comment-moderation', 'tiktok-comment-moderation', 'handle-negative-comments-trolls'],
+  '/use-cases/sports-clubs': ['handle-negative-comments-trolls', 'instagram-comment-moderation', 'social-media-moderation-guide'],
   '/use-cases/brands-retail': ['hide-facebook-comments-automatically', 'instagram-comment-moderation', 'social-media-moderation-guide'],
 };
