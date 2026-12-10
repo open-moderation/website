@@ -1,0 +1,101 @@
+---
+// Hub de réponses (GEO) : index (sans `answer`) ou page d'une question (avec `answer`). Données : src/data/answers/<locale>.json
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import CTASection from './CTASection.astro';
+import DemoCallout from './DemoCallout.astro';
+import FAQ from './FAQ.astro';
+import { getLocale, localizePath } from '../i18n/routes';
+import { answers, answersBase, type Answer } from '../data/answers';
+
+export interface Props { answer?: Answer }
+
+const locale = getLocale(Astro.url.pathname);
+const base = answersBase[locale];
+const list = answers(locale);
+const { answer } = Astro.props;
+const site = 'https://www.openmoderation.com';
+
+const L = {
+  en: { home: 'Home', name: 'Comment moderation answers', title: 'Comment Moderation Questions, Answered Simply', desc: 'Short, practical answers to the questions people ask about moderating comments on Facebook, Instagram, YouTube, TikTok and websites.', h1: 'How to moderate comments: your questions answered', intro: 'Short, practical answers to the questions teams ask when comments get out of hand. Each answer starts with the essentials, then gives the steps.', short: 'Short answer', steps: 'Step by step', om: 'How OpenModeration does it', faq: 'Related questions', more: 'Go further', guide: 'Read the complete comment moderation guide', all: 'All questions', updated: 'Updated' },
+  fr: { home: 'Accueil', name: 'Questions sur la modération', title: 'Modération des commentaires : vos questions, nos réponses', desc: 'Des réponses courtes et pratiques aux questions sur la modération des commentaires sur Facebook, Instagram, YouTube, TikTok et les sites.', h1: 'Comment modérer ses commentaires : vos questions', intro: "Des réponses courtes et pratiques aux questions que se posent les équipes quand les commentaires débordent. Chaque réponse commence par l'essentiel, puis donne la marche à suivre.", short: 'En bref', steps: 'Pas à pas', om: 'Comment OpenModeration s’en charge', faq: 'Questions liées', more: 'Pour aller plus loin', guide: 'Lire le guide complet de la modération des commentaires', all: 'Toutes les questions', updated: 'Mis à jour' },
+}[locale as 'en' | 'fr'];
+
+const guideHref = localizePath('/blog/comment-moderation-guide', locale);
+const pageUrl = answer ? `${site}${base}/${answer.slug}` : `${site}${base}`;
+const modified = '2026-12-10';
+const org = { '@type': 'Organization', name: 'OpenModeration', url: site, logo: `${site}/logo.svg` };
+
+const jsonLd = answer
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'Article', headline: answer.title, description: answer.description, inLanguage: locale, url: pageUrl, mainEntityOfPage: pageUrl, datePublished: modified, dateModified: modified, author: org, publisher: org, about: { '@type': 'Thing', name: answer.question } },
+        { '@type': 'FAQPage', mainEntity: [{ question: answer.question, answer: answer.short }, ...answer.faq].map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) },
+        { '@type': 'HowTo', name: answer.title, step: answer.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: s.text })) },
+      ],
+    }
+  : { '@context': 'https://schema.org', '@type': 'CollectionPage', name: L.title, url: pageUrl, inLanguage: locale, hasPart: list.map((a) => ({ '@type': 'WebPage', name: a.question, url: `${site}${base}/${a.slug}` })) };
+---
+
+<BaseLayout title={answer ? answer.title : L.title} description={answer ? answer.description : L.desc} jsonLd={jsonLd}>
+  <Breadcrumb items={[{ label: L.home, href: localizePath('/', locale) }, ...(answer ? [{ label: L.name, href: base }, { label: answer.question }] : [{ label: L.name }])]} />
+  {answer ? (
+    <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+      <p class="mb-3 inline-flex rounded-full bg-surface-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-surface-200">💬 {L.name}</p>
+      <h1 class="text-3xl font-extrabold tracking-tight text-surface-900 sm:text-4xl">{answer.question}</h1>
+      <p class="mt-3 text-xs text-surface-400">{L.updated} <time datetime={modified}>{modified}</time> · OpenModeration</p>
+      <div class="mt-6 rounded-2xl border border-surface-200 bg-gradient-to-br from-violet-50 to-white p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">{L.short}</p>
+        <p class="mt-1 text-lg leading-relaxed text-surface-800">{answer.short}</p>
+      </div>
+      <h2 class="mt-10 text-2xl font-bold text-surface-900">{L.steps}</h2>
+      <ol class="mt-4 space-y-4">
+        {answer.steps.map((s, i) => (
+          <li class="flex gap-4">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">{i + 1}</span>
+            <div><h3 class="font-semibold text-surface-900">{s.title}</h3><p class="mt-1 text-surface-600">{s.text}</p></div>
+          </li>
+        ))}
+      </ol>
+      <h2 class="mt-10 text-2xl font-bold text-surface-900">{L.om}</h2>
+      <p class="mt-3 text-surface-700">{answer.om}</p>
+      <p class="mt-6"><a href={guideHref} class="font-semibold text-brand-700 hover:underline">{L.guide} &rarr;</a></p>
+      {answer.faq.length > 0 && <div class="mt-12"><FAQ items={answer.faq} title={L.faq} disableJsonLd /></div>}
+      {answer.related.length > 0 && (
+        <div class="mt-10">
+          <h2 class="text-lg font-bold text-surface-900">{L.more}</h2>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {answer.related.map((r) => (
+              <li><a href={localizePath(r.href, locale)} class="inline-flex rounded-full border border-surface-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 transition hover:border-surface-300">{r.label} &rarr;</a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div class="mt-10">
+        <h2 class="text-lg font-bold text-surface-900">{L.all}</h2>
+        <ul class="mt-3 space-y-2">
+          {list.filter((a) => a.id !== answer.id).map((a) => <li><a href={`${base}/${a.slug}`} class="text-sm text-brand-700 hover:underline">{a.question}</a></li>)}
+        </ul>
+      </div>
+      <DemoCallout bare />
+    </article>
+  ) : (
+    <section class="bg-white py-16">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <h1 class="text-4xl font-extrabold tracking-tight text-surface-900 sm:text-5xl">{L.h1}</h1>
+        <p class="mt-4 max-w-2xl text-lg text-surface-600">{L.intro}</p>
+        <p class="mt-4"><a href={guideHref} class="font-semibold text-brand-700 hover:underline">{L.guide} &rarr;</a></p>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+          {list.map((a) => (
+            <a href={`${base}/${a.slug}`} class="lift block rounded-2xl border border-surface-100 bg-white p-5 shadow-sm">
+              <h2 class="font-semibold text-surface-900">{a.question}</h2>
+              <p class="mt-2 text-sm leading-relaxed text-surface-600">{a.short.split('. ')[0]}.</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  <CTASection />
+</BaseLayout>

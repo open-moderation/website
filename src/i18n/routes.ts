@@ -1,3 +1,14 @@
+import answersEn from '../data/answers/en.json' with { type: 'json' };
+import answersFr from '../data/answers/fr.json' with { type: 'json' };
+
+// Pages de réponses (GEO) : paires EN/FR générées depuis src/data/answers.
+const answerRoutes = [
+  { en: '/answers', fr: '/fr/reponses' },
+  ...answersEn.map((a) => {
+    const f = answersFr.find((x) => x.id === a.id);
+    return f ? { en: `/answers/${a.slug}`, fr: `/fr/reponses/${f.slug}` } : { en: `/answers/${a.slug}` };
+  }),
+];
 export const locales = ['en', 'fr', 'es', 'de', 'it', 'pt', 'pl', 'nl'] as const;
 export type Locale = (typeof locales)[number];
 
@@ -26,6 +37,7 @@ export const localeNames: Record<Locale, string> = {
 type Route = Partial<Record<Locale, string>>;
 
 export const routes: Route[] = [
+  ...answerRoutes,
   { en: '/glossary', fr: '/fr/lexique', es: '/es/glosario', de: '/de/glossar', it: '/it/glossario', pt: '/pt/glossario', pl: '/pl/slownik', nl: '/nl/woordenlijst' },
   { en: '/glossary/content-moderation', fr: '/fr/lexique/moderation-de-contenu', es: '/es/glosario/moderacion-de-contenidos', de: '/de/glossar/content-moderation', it: '/it/glossario/moderazione-dei-contenuti', pt: '/pt/glossario/moderacao-de-conteudo', pl: '/pl/slownik/moderacja-tresci', nl: '/nl/woordenlijst/contentmoderatie' },
   { en: '/glossary/comment-moderation', fr: '/fr/lexique/moderation-des-commentaires', es: '/es/glosario/moderacion-de-comentarios', de: '/de/glossar/kommentarmoderation', it: '/it/glossario/moderazione-dei-commenti', pt: '/pt/glossario/moderacao-de-comentarios', pl: '/pl/slownik/moderacja-komentarzy', nl: '/nl/woordenlijst/commentmoderatie' },
