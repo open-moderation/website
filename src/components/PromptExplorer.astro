@@ -1,0 +1,86 @@
+---
+// Questions à poser, par métier : liste à gauche, prompt en grand à droite. Sans JavaScript, tout est affiché.
+import PromptActions from './PromptActions.astro';
+import { getLocale } from '../i18n/routes';
+import { mcpCopy } from '../data/mcp';
+const c = mcpCopy(getLocale(Astro.url.pathname));
+const tint = ['coral', 'lilac', 'sky'];
+---
+
+<div class="explorer" data-explorer>
+  <div class="list" role="tablist" aria-label={c.useTitle} hidden>
+    {c.uses.map((u, i) => (
+      <button type="button" role="tab" id={`use-tab-${i}`} aria-controls={`use-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <span class="who">{u.who}</span><span class="what">{u.title}</span>
+      </button>
+    ))}
+  </div>
+  <div class="panes">
+    {c.uses.map((u, i) => (
+      <article id={`use-${i}`} class={`pane ${tint[i % 3]}`}>
+        <p class="text-sm font-semibold text-surface-700">{u.who}</p>
+        <h3 class="mt-1 text-2xl font-bold tracking-tight">{u.title}</h3>
+        <p class="mt-2 max-w-xl text-surface-700">{u.text}</p>
+        <p class="prompt">{u.prompt}</p>
+        <PromptActions prompt={u.prompt} name={u.title} />
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .panes { display: grid; gap: 1rem; }
+  .pane { display: flex; flex-direction: column; border-radius: 28px; padding: 1.5rem; }
+  .coral { background: #fde6d0; }
+  .lilac { background: #ebe5ff; }
+  .sky { background: #dcecff; }
+  .prompt { margin: 1.5rem 0; flex: 1; border-radius: 22px 22px 22px 6px; background: #fff; padding: 1.25rem 1.5rem; font-size: 1.125rem; line-height: 1.55; color: var(--color-surface-900); }
+  .list[hidden] { display: none; }
+  .list button { text-align: left; border-radius: 14px; transition: background .2s; }
+  .list button:focus-visible { outline: 3px solid var(--color-brand-600); outline-offset: -3px; }
+  .who { display: block; font-size: .8125rem; color: var(--color-surface-600); }
+  .what { display: block; font-weight: 600; color: var(--color-surface-900); }
+  .is-ready .panes > .pane { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateX(18px); transition: opacity .3s, transform .4s cubic-bezier(.2, .8, .3, 1), visibility .3s; }
+  .is-ready .panes > .pane.on { visibility: visible; opacity: 1; transform: none; }
+  @media (max-width: 1023px) {
+    .list { display: flex; gap: .5rem; overflow-x: auto; margin: 0 -1rem 1rem; padding: 0 1rem; scrollbar-width: none; }
+    .list::-webkit-scrollbar { display: none; }
+    .list button { flex: none; max-width: 15rem; border: 1px solid var(--color-surface-200); background: #fff; padding: .625rem 1rem; }
+    .list button[aria-selected='true'] { border-color: var(--color-brand-700); box-shadow: inset 0 0 0 1px var(--color-brand-700); }
+  }
+  @media (min-width: 1024px) {
+    .explorer.is-ready { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: 2rem; }
+    .list { display: grid; align-content: space-between; }
+    .list button { padding: .5rem 1rem; }
+    .list button:hover { background: var(--color-surface-100); }
+    .list button[aria-selected='true'] { background: var(--color-brand-700); }
+    .list button[aria-selected='true'] span { color: #fff; }
+    .is-ready .pane { padding: 2.5rem; }
+    .prompt { font-size: 1.375rem; padding: 1.75rem 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .is-ready .panes > .pane { transition: none; transform: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[role=tablist]')!;
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('.pane'));
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
+      panes.forEach((p, n) => p.classList.toggle('on', n === i));
+      if (focus) tabs[i].focus();
+    };
+    panes.forEach((p, i) => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[i].id); });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (step) { e.preventDefault(); show((i + step + tabs.length) % tabs.length, true); }
+      });
+    });
+    list.hidden = false;
+    root.classList.add('is-ready');
+    show(0);
+  });
+</script>

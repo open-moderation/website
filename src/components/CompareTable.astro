@@ -1,0 +1,33 @@
+---
+// Tableau comparatif lisible par les moteurs et les IA. `strong` : numéro de la colonne mise en avant.
+export interface Props { title: string; head: string[]; rows: string[][]; strong?: number }
+const { title, head, rows, strong } = Astro.props;
+---
+
+<table class="ct" aria-label={title} tabindex="0">
+  <thead><tr>{head.map((h, i) => (h ? <th scope="col" class:list={{ strong: i === strong }}>{h}</th> : <td />))}</tr></thead>
+  <tbody>{rows.map((r) => <tr>{r.map((cell, i) => (i === 0 ? <th scope="row">{cell}</th> : <td class:list={{ strong: i === strong }} data-head={head[i]}>{cell}</td>))}</tr>)}</tbody>
+</table>
+
+<style>
+  main .ct, .ct { display: table !important; width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+  th, td { padding: 1rem 1.25rem; vertical-align: top; line-height: 1.45; color: var(--color-surface-700); border-bottom: 1px solid var(--color-surface-200); }
+  thead th { font-family: var(--font-display); font-size: 1.0625rem; color: var(--color-surface-900); }
+  tbody th { padding-left: 0; font-weight: 600; color: var(--color-surface-900); }
+  .strong { background: var(--color-brand-700); color: #fff; border-color: rgba(255, 255, 255, .25); font-weight: 600; }
+  thead .strong { color: #fff; border-radius: 18px 18px 0 0; }
+  tbody tr:last-child .strong { border-radius: 0 0 18px 18px; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  /* Mobile : chaque ligne devient un bloc, l'en-tête de colonne est répété devant la valeur. */
+  @media (max-width: 767px) {
+    .ct, .ct tbody, .ct tr, .ct tbody th, .ct tbody td { display: block !important; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .ct tr { padding: 1.25rem 0; border-bottom: 1px solid var(--color-surface-200); }
+    .ct tr:last-child { border: 0; }
+    tbody th, tbody td { padding: .375rem 0; border: 0; }
+    tbody th { font-size: 1.125rem; font-family: var(--font-display); }
+    tbody td::before { content: attr(data-head); display: block; font-size: .8125rem; color: var(--color-surface-500); font-weight: 400; }
+    tbody td.strong, tbody tr:last-child td.strong { margin-top: .375rem; border-radius: 12px; padding: .625rem .875rem; }
+    tbody td.strong::before { color: #fff; }
+  }
+</style>

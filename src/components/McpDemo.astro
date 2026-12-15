@@ -1,0 +1,182 @@
+---
+// Démonstration animée : neuf commentaires fictifs, trois questions, trois classements. La couleur suit le sujet
+// d'un classement à l'autre, pour montrer que ce sont bien les mêmes commentaires. Sans JavaScript : état trié, fixe.
+import { getLocale } from '../i18n/routes';
+import { demoCopy } from '../data/mcpDemo';
+export interface Props { start?: 0 | 1 | 2; lock?: boolean }
+const { start = 0, lock = false } = Astro.props;
+const d = demoCopy[getLocale(Astro.url.pathname)] ?? demoCopy.en;
+// Colonne (1-3) et rang (1-3) de chaque commentaire, par scénario : sujet, ton, plateforme.
+const layouts = [
+  [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3]],
+  [[3, 1], [1, 1], [2, 1], [2, 2], [1, 2], [3, 2], [3, 3], [1, 3], [2, 3]],
+  [[1, 1], [3, 1], [2, 1], [3, 2], [2, 2], [1, 2], [3, 3], [1, 3], [2, 3]],
+];
+const tint = ['coral', 'lilac', 'sky'];
+---
+
+<figure class="mcp-demo" data-mcp-demo data-start={start} data-lock={lock ? '' : undefined} data-layouts={JSON.stringify(layouts)} data-cols={JSON.stringify(d.scenarios.map((s) => s.cols))}>
+  <div class="stage">
+    <div class="bar">
+      {!lock && (
+        <div class="tabs" role="group" aria-label={d.label}>
+          {d.scenarios.map((s, i) => <button type="button" data-tab={i} aria-pressed={i === start ? 'true' : 'false'}>{s.tab}</button>)}
+        </div>
+      )}
+      {!lock && (
+        <button type="button" class="pause" data-pause data-pause-label={d.pause} data-play-label={d.play} aria-label={d.pause} hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" /><path class="i-play" d="M4 2.5v11l9-5.5z" /></svg>
+        </button>
+      )}
+    </div>
+    <div class="ask stack">
+      {d.scenarios.map((s, i) => <p data-q={i} class:list={{ on: i === start }}>{s.q}</p>)}
+    </div>
+    <div class="board">
+      {d.scenarios[start].cols.map((c, i) => <p class="col" data-col style={`--c:${i + 1}`}>{c}</p>)}
+      {d.comments.map((c, i) => (
+        <p class={`bubble ${tint[Math.floor(i / 3)]}`} data-bubble style={`--c:${layouts[start][i][0]};--r:${layouts[start][i][1]}`}>{c}</p>
+      ))}
+    </div>
+    <div class="out stack" data-out-box>
+      {d.scenarios.map((s, i) => <p data-out={i} class:list={{ on: i === start }}>{s.out}</p>)}
+    </div>
+  </div>
+  <figcaption>{d.note}</figcaption>
+</figure>
+
+<style>
+  .stage { border-radius: 28px; background: var(--color-brand-800); padding: 1.25rem; color: #fff; overflow: hidden; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  .tabs { display: flex; gap: .375rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; min-height: 2.5rem; border-radius: 99px; padding: 0 1rem; font-size: .875rem; font-weight: 600; color: #fff; transition: background .25s, color .25s; }
+  .tabs button:hover { background: rgba(255, 255, 255, .14); }
+  .tabs button[aria-pressed='true'] { background: #fff; color: var(--color-brand-800); }
+  .pause { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px; }
+  .pause[hidden] { display: none; }
+  .pause:hover { background: rgba(255, 255, 255, .14); }
+  .pause svg { width: 1rem; fill: #fff; }
+  .i-play, .pause.off .i-pause { display: none; }
+  .pause.off .i-play { display: block; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .stack { display: grid; }
+  .stack > p { grid-area: 1 / 1; visibility: hidden; }
+  .stack > p.on { visibility: visible; }
+  .ask { margin: 1rem 0 1.5rem; font-family: var(--font-display); font-size: clamp(1.375rem, 3vw, 2.125rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+  .ask :global(.caret) { display: inline-block; width: .5ch; height: 1em; margin-left: .1em; vertical-align: -.12em; background: var(--color-coral); }
+  .board { display: grid; gap: .5rem; }
+  .col { grid-row: calc((var(--c) - 1) * 4 + 1); font-size: .875rem; font-weight: 600; color: #fff; padding: .5rem .25rem 0; }
+  .bubble { grid-row: calc((var(--c) - 1) * 4 + 1 + var(--r)); justify-self: start; border-radius: 18px 18px 18px 5px; padding: .6rem .95rem; font-size: .9375rem; font-weight: 500; line-height: 1.35; color: var(--color-surface-900); will-change: transform; }
+  .coral { background: #fbcfa4; }
+  .lilac { background: #ddd3ff; }
+  .sky { background: #cfe6ff; }
+  .out { margin-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .28); padding-top: 1rem; font-size: 1.0625rem; line-height: 1.5; transition: opacity .35s, transform .35s; }
+  .out.wait { opacity: 0; transform: translateY(8px); transition-duration: .12s; }
+  figcaption { margin-top: .625rem; text-align: center; font-size: .75rem; color: var(--color-surface-500); }
+  @media (max-width: 767px) {
+    .bar { align-items: flex-start; }
+    .tabs { flex-wrap: wrap; overflow: visible; }
+  }
+  @media (min-width: 768px) {
+    .stage { padding: 1.75rem 2rem 2rem; }
+    .board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem 1.5rem; min-height: 15rem; align-content: start; }
+    .col { grid-column: var(--c); grid-row: 1; border-bottom: 1px solid rgba(255, 255, 255, .28); padding: 0 0 .625rem; font-size: 1rem; }
+    .bubble { grid-column: var(--c); grid-row: calc(var(--r) + 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .out, .tabs button { transition: none; } }
+</style>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  document.querySelectorAll<HTMLElement>('[data-mcp-demo]').forEach((root) => {
+    const layouts: number[][][] = JSON.parse(root.dataset.layouts!);
+    const cols: string[][] = JSON.parse(root.dataset.cols!);
+    const all = (s: string) => Array.from(root.querySelectorAll<HTMLElement>(s));
+    const bubbles = all('[data-bubble]'), heads = all('[data-col]'), tabs = all('[data-tab]');
+    const questions = all('[data-q]'), outs = all('[data-out]'), outBox = root.querySelector<HTMLElement>('[data-out-box]')!;
+    const texts = questions.map((q) => q.textContent!);
+    const pause = root.querySelector<HTMLElement>('[data-pause]');
+    const lock = 'lock' in root.dataset;
+    let current = Number(root.dataset.start), run = 0, playing = !calm && !lock, seen = false, timer = 0;
+
+    const place = (i: number) => {
+      bubbles.forEach((b, n) => { b.style.setProperty('--c', String(layouts[i][n][0])); b.style.setProperty('--r', String(layouts[i][n][1])); });
+      heads.forEach((h, n) => { h.textContent = cols[i][n]; });
+    };
+    const ease = 'cubic-bezier(.3, 1.25, .5, 1)';
+    // Départ : les commentaires sont en vrac, comme dans la vraie vie.
+    const board = root.querySelector<HTMLElement>('.board')!;
+    const spot = [[.3, .05], [.02, .2], [.62, .12], [.36, .34], [.66, .42], [.05, .52], [.4, .6], [.7, .72], [.12, .82]];
+    const tilt = [-5, 4, 6, 5, -4, -6, 4, -5, 3];
+    const box = board.getBoundingClientRect();
+    const messy = bubbles.map((b, n) => {
+      const r = b.getBoundingClientRect();
+      const x = Math.min(spot[n][0] * box.width, box.width - r.width) - (r.left - box.left);
+      return `translate(${x}px, ${spot[n][1] * box.height - (r.top - box.top)}px) rotate(${tilt[n]}deg)`;
+    });
+    const scatter = (n: number) => messy[n];
+    // Chaque bulle glisse de sa place actuelle vers la nouvelle.
+    const move = (i: number, first: boolean) => {
+      const before = bubbles.map((b) => b.getBoundingClientRect());
+      bubbles.forEach((b) => { b.getAnimations().forEach((a) => a.cancel()); b.style.transform = ''; });
+      heads.forEach((h) => { h.style.opacity = ''; });
+      place(i);
+      bubbles.forEach((b, n) => {
+        const now = b.getBoundingClientRect();
+        const from = first ? scatter(n) : `translate(${before[n].left - now.left}px, ${before[n].top - now.top}px)`;
+        b.animate([{ transform: from }, { transform: 'none' }], { duration: 750, delay: n * 45, easing: ease, fill: 'backwards' });
+      });
+      heads.forEach((h) => h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 }));
+    };
+    const next = () => {
+      clearTimeout(timer);
+      if (playing && seen) timer = window.setTimeout(() => show((current + 1) % 3), 5200);
+    };
+    const show = async (i: number, first = false) => {
+      const id = ++run;
+      clearTimeout(timer);
+      questions.forEach((q, n) => { q.textContent = texts[n]; q.classList.toggle('on', n === i); });
+      outs.forEach((o, n) => o.classList.toggle('on', n === i));
+      tabs.forEach((t, n) => t.setAttribute('aria-pressed', String(n === i)));
+      current = i;
+      if (calm) { place(i); return; }
+      outBox.classList.add('wait');
+      const q = questions[i], caret = document.createElement('span');
+      caret.className = 'caret';
+      for (let n = 1; n <= texts[i].length; n += 2) {
+        q.textContent = texts[i].slice(0, n);
+        q.append(caret);
+        await wait(26);
+        if (id !== run) return;
+      }
+      q.textContent = texts[i];
+      await wait(200);
+      if (id !== run) return;
+      move(i, first);
+      await wait(1150);
+      if (id !== run) return;
+      outBox.classList.remove('wait');
+      next();
+    };
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      pause?.classList.toggle('off', !on);
+      pause?.setAttribute('aria-label', (on ? pause.dataset.pauseLabel : pause.dataset.playLabel)!);
+      next();
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { if (pause && !calm) setPlaying(false); show(i); }));
+    if (calm) return;
+    if (pause) { pause.hidden = false; pause.addEventListener('click', () => setPlaying(!playing)); }
+    bubbles.forEach((b, n) => { b.style.transform = scatter(n); });
+    heads.forEach((h) => { h.style.opacity = '0'; });
+    outBox.classList.add('wait');
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen && !started) { started = true; show(current, true); } else next();
+    }, { threshold: 0.25 }).observe(root);
+  });
+</script>

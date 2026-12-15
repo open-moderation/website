@@ -1,0 +1,29 @@
+---
+// Liens vers les pages d'usage du connecteur (maillage interne). `ids` : pages à montrer, dans l'ordre.
+import { getLocale, localizePath } from '../i18n/routes';
+import { mcpCopy } from '../data/mcp';
+import { insightPaths, insights, insightUi, type InsightId } from '../data/insights';
+export interface Props { ids: Array<InsightId | 'mcp'> }
+const locale = getLocale(Astro.url.pathname);
+const c = mcpCopy(locale);
+const cards = Astro.props.ids.map((id) => id === 'mcp'
+  ? { label: c.navTitle, title: c.h1, href: '/product/mcp' }
+  : { label: insights[locale][id].crumb, title: insights[locale][id].h1, href: insightPaths[id] });
+const tint = ['#fde6d0', '#ebe5ff', '#dcecff'];
+---
+
+<section class="bg-white py-16">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <h2 class="mb-8 text-2xl font-bold tracking-tight text-surface-900 sm:text-3xl">{insightUi[locale].related}</h2>
+    <ul class:list={['grid gap-4', cards.length > 1 && 'md:grid-cols-2', cards.length > 2 && 'lg:grid-cols-3']}>
+      {cards.map((card, i) => (
+        <li>
+          <a href={localizePath(card.href, locale)} class="lift flex h-full flex-col justify-between gap-8 rounded-2xl p-6" style={`background:${tint[i % 3]}`}>
+            <span class="text-sm font-semibold text-surface-700">{card.label}</span>
+            <span class="font-display text-xl font-bold leading-snug tracking-tight text-surface-900">{card.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

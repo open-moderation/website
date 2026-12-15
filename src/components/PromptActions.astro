@@ -1,0 +1,23 @@
+---
+// Copier un prompt, ou l'ouvrir directement dans ChatGPT ou Claude.
+import { getLocale } from '../i18n/routes';
+import { mcpCopy } from '../data/mcp';
+import { demoCopy } from '../data/mcpDemo';
+export interface Props { prompt: string; name: string }
+const { prompt, name } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
+const c = mcpCopy(locale);
+const open = (demoCopy[locale] ?? demoCopy.en).openIn;
+const q = encodeURIComponent(prompt);
+const link = 'inline-flex min-h-11 items-center text-sm font-semibold text-surface-900 underline decoration-surface-900/30 underline-offset-4 hover:decoration-surface-900';
+---
+
+<div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+  <button type="button" data-copy={prompt} data-copied={c.copied} data-attr="mcp-copy-prompt" aria-label={`${c.copy} : ${name}`} class="inline-flex min-h-11 items-center rounded-lg bg-surface-900 px-5 text-sm font-semibold text-white transition hover:bg-surface-700">{c.copy}</button>
+  <a href={`https://chatgpt.com/?q=${q}`} target="_blank" rel="noopener nofollow" data-attr="mcp-open-chatgpt" class={link}>{open} ChatGPT</a>
+  <a href={`https://claude.ai/new?q=${q}`} target="_blank" rel="noopener nofollow" data-attr="mcp-open-claude" class={link}>{open} Claude</a>
+</div>
+
+<script>
+  import '../scripts/copy';
+</script>

@@ -1,6 +1,7 @@
 ---
 import { getAlternates, getLocale, localeNames, localizePath, locales } from '../i18n/routes';
 import { bookingUrl, useTranslations } from '../i18n/ui';
+import { mcpCopy } from '../data/mcp';
 
 const BOOKING_URL = bookingUrl(getLocale(Astro.url.pathname));
 const locale = getLocale(Astro.url.pathname);
@@ -8,6 +9,7 @@ const glossary = ({ en: ['Glossary', 'DSA, AI and moderation terms'], fr: ['Lexi
 const glossaryHref = localizePath('/glossary', locale);
 const compare = ({ en: ['Alternative to'], fr: ['Alternative à'], es: ['Alternativa a'], de: ['Alternative zu'], it: ['Alternativa a'], pt: ['Alternativa ao'], pl: ['Alternatywa dla'], nl: ['Alternatief voor'] } as Record<string, string[]>)[locale] ?? ['Alternative to'];
 const t = useTranslations(locale);
+const mcp = mcpCopy(locale);
 const l = (path: string) => localizePath(path, locale);
 const alternates = getAlternates(Astro.url.pathname);
 const switchTargets = locales.map((code) => ({ code, href: alternates[code] ?? localizePath('/', code) }));
@@ -97,6 +99,7 @@ const switchTargets = locales.map((code) => ({ code, href: alternates[code] ?? l
             <div>
               <p class="om-mega-eyebrow">{t('nav.modules')}</p>
               <a href={l('/product/transparency')} class="om-mega-link"><div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div><div><strong class="text-sm font-semibold text-surface-900">{t('nav.transparency')}</strong><br /><span class="text-xs text-surface-500">{t('nav.transparencyDesc')}</span></div></a>
+              <a href={l('/product/mcp')} class="om-mega-link"><div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg></div><div><strong class="text-sm font-semibold text-surface-900">{mcp.navTitle}</strong><br /><span class="text-xs text-surface-500">{mcp.navDesc}</span></div></a>
               <a href={l('/dashboard')} class="om-mega-link"><div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg></div><div><strong class="text-sm font-semibold text-surface-900">{t('nav.console')}</strong><br /><span class="text-xs text-surface-500">{t('nav.consoleDesc')}</span></div></a>
               <a href={l('/how-it-works')} class="om-mega-link"><div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div><div><strong class="text-sm font-semibold text-surface-900">{t('nav.actionEngine')}</strong><br /><span class="text-xs text-surface-500">{t('nav.actionEngineDesc')}</span></div></a>
               <a href={l('/connectors')} class="om-mega-link"><div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><div><strong class="text-sm font-semibold text-surface-900">{t('nav.integrations')}</strong><br /><span class="text-xs text-surface-500">{t('nav.integrationsDesc')}</span></div></a>
@@ -214,6 +217,7 @@ const switchTargets = locales.map((code) => ({ code, href: alternates[code] ?? l
       <div>
         <a href={l('/features')}>{t('footer.features')}</a>
         <a href={l('/product/transparency')}>{t('nav.transparency')}</a>
+        <a href={l('/product/mcp')}>{mcp.navTitle}</a>
         <a href={l('/dashboard')}>{t('nav.console')}</a>
         <a href={l('/how-it-works')}>{t('nav.actionEngine')}</a>
         <a href={l('/connectors')}>{t('nav.integrations')}</a>

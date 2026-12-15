@@ -1,0 +1,115 @@
+---
+// Pages d'usage du connecteur MCP (analyse, idées d'articles, rapport DSA). Textes : src/data/insights.ts
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import CompareTable from './CompareTable.astro';
+import CTASection from './CTASection.astro';
+import FAQ from './FAQ.astro';
+import InsightHero from './InsightHero.astro';
+import InsightLinks from './InsightLinks.astro';
+import McpDemo from './McpDemo.astro';
+import PromptActions from './PromptActions.astro';
+import { getLocale, localizePath } from '../i18n/routes';
+import { bookingUrl, useTranslations } from '../i18n/ui';
+import { glossaryBase, glossaryTerms } from '../data/glossary';
+import { mcpCopy } from '../data/mcp';
+import { eurLexUrl, insightPaths, insights, insightUi, type InsightId } from '../data/insights';
+
+const { id } = Astro.props as { id: InsightId };
+const locale = getLocale(Astro.url.pathname);
+const t = useTranslations(locale);
+const c = mcpCopy(locale);
+const p = insights[locale][id];
+const ui = insightUi[locale];
+const date = '2026-12-15';
+const site = 'https://www.openmoderation.com';
+const pageUrl = `${site}${localizePath(insightPaths[id], locale)}`;
+const term = id === 'dsa' ? glossaryTerms(locale).find((g) => g.id === 'transparency-report') : undefined;
+const parent = id === 'dsa' ? { label: t('nav.dsa'), href: localizePath('/dsa-compliance', locale) } : { label: c.product };
+const others = (['mcp', 'analysis', 'readers', 'dsa'] as const).filter((x) => x !== id);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Article', '@id': `${pageUrl}#article`, headline: p.title, description: p.description, inLanguage: locale, datePublished: date, dateModified: date, mainEntityOfPage: pageUrl, author: { '@id': `${site}/#organization` }, publisher: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'OpenModeration', url: site }, ...(id === 'dsa' ? { citation: eurLexUrl } : {}) },
+    { '@type': 'HowTo', name: p.stepsTitle, inLanguage: locale, step: p.steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text })) },
+    { '@type': 'FAQPage', '@id': `${pageUrl}#faq`, inLanguage: locale, mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+};
+const wrap = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+const h2 = 'text-3xl font-bold tracking-tight text-surface-900 [text-wrap:balance] sm:text-4xl';
+const tint = ['#fde6d0', '#ebe5ff', '#dcecff'];
+---
+
+<BaseLayout title={p.title} description={p.description} jsonLd={jsonLd}>
+  <Breadcrumb items={[{ label: c.home, href: localizePath('/', locale) }, parent, { label: p.crumb }]} />
+
+  <section class="bg-white">
+    <div class={`${wrap} pb-16 pt-8 lg:pt-12`}>
+      <div class={id === 'analysis' ? 'mb-10 max-w-4xl' : 'grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]'}>
+        <div>
+          <h1 class="text-4xl font-extrabold leading-[1.06] tracking-tight text-surface-900 [text-wrap:balance] sm:text-6xl">{p.h1}</h1>
+          <p class="mt-6 text-xl leading-relaxed text-surface-600">{p.intro}</p>
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+            <a href={bookingUrl(locale)} target="_blank" rel="noopener" data-attr={`insight-book-${id}`} class="inline-flex items-center justify-center rounded-lg bg-brand-900 px-6 py-3 text-sm font-semibold text-white">{c.book}</a>
+            <a href="#prompts" class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700 transition hover:bg-surface-50">{p.promptsTitle}</a>
+          </div>
+        </div>
+        {id !== 'analysis' && <InsightHero id={id} />}
+      </div>
+      {id === 'analysis' && <McpDemo start={1} />}
+      <div class="mx-auto mt-14 max-w-4xl">
+        <h2 class="text-lg font-bold text-brand-700">{c.shortTitle}</h2>
+        <p class="mt-2 text-xl leading-relaxed text-surface-800">{p.short}</p>
+        <p class="mt-4 text-sm text-surface-500">
+          {ui.updated} <time datetime={date}>{new Date(date).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>.
+          {id === 'dsa' && <>{' '}<a href={eurLexUrl} class="underline underline-offset-2" target="_blank" rel="noopener">{ui.source.split('. ')[0]}</a>. {ui.source.split('. ').slice(1).join('. ')}</>}
+        </p>
+        {term && <p class="mt-2 text-sm"><a href={`${glossaryBase[locale]}/${term.slug}`} class="font-semibold text-brand-700 underline underline-offset-2">{term.h1}</a></p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface-50 py-20">
+    <div class={`${wrap} grid gap-10 lg:grid-cols-[1fr_1.7fr]`}>
+      <h2 class={`${h2} lg:sticky lg:top-28 lg:self-start`}>{p.stepsTitle}</h2>
+      <ol>
+        {p.steps.map(([title, text], i) => (
+          <li class="relative flex gap-5 pb-9 last:pb-0">
+            {i < p.steps.length - 1 && <span class="absolute bottom-0 left-6 top-12 w-px bg-brand-300" aria-hidden="true" />}
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-700 font-display text-xl font-bold text-white">{i + 1}</span>
+            <div class="pt-2"><h3 class="text-xl font-bold text-surface-900">{title}</h3><p class="mt-1 text-lg leading-relaxed text-surface-600">{text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-white py-20">
+    <div class={wrap}>
+      <h2 class={`${h2} mb-8`}>{p.tableTitle}</h2>
+      <CompareTable title={p.tableTitle} head={p.head} rows={p.rows} strong={1} />
+    </div>
+  </section>
+
+  <section id="prompts" class="scroll-mt-16 bg-surface-50 py-20">
+    <div class={wrap}>
+      <h2 class={`${h2} mb-8`}>{p.promptsTitle}</h2>
+      <div class="grid gap-5 lg:grid-cols-3">
+        {p.prompts.map((prompt, i) => (
+          <div class="flex flex-col justify-between gap-6 rounded-2xl p-6" style={`background:${tint[i]}`}>
+            <p class="text-lg leading-relaxed text-surface-900">{prompt}</p>
+            <PromptActions prompt={prompt} name={`${p.crumb} ${i + 1}`} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="bg-white py-20">
+    <div class={wrap}><FAQ items={p.faq.map(([question, answer]) => ({ question, answer }))} title={c.faqTitle} disableJsonLd /></div>
+  </section>
+
+  <InsightLinks ids={[...others]} />
+  <CTASection title={c.ctaTitle} subtitle={c.ctaText} />
+</BaseLayout>
