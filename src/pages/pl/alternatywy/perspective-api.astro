@@ -1,4 +1,6 @@
 ---
+import PerspectiveShutdown from '../../../components/PerspectiveShutdown.astro';
+import { perspective } from '../../../data/perspective';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CharterSupport from '../../../components/CharterSupport.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
@@ -10,8 +12,8 @@ import { getLocale, localizePath } from '../../../i18n/routes';
 
 const locale = getLocale(Astro.url.pathname);
 
-const title = "Alternatywa dla Perspective API przed wyłączeniem w 2026";
-const description = "Google wyłącza Perspective API pod koniec 2026 roku. Przejdź na OpenModeration: moderacja AI, weryfikacja przez człowieka, dziennik pod DSA, hosting w UE.";
+const title = "Koniec Perspective API: alternatywy i migracja";
+const description = "Perspective API kończy działanie 31 grudnia 2026. Co zmieni się w Coral, Discourse lub na Twojej stronie, odpowiednie kategorie i alternatywy.";
 
 const migrationCode = `# Przed: Perspective API
 const result = await fetch('https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze', ...)
@@ -80,7 +82,7 @@ const faqItems = [
     <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
       <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-1.5 text-sm font-medium text-red-700">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        Perspective API kończy działanie pod koniec 2026 roku
+        {perspective.pl.badge}
       </div>
       <h1 class="text-4xl font-bold tracking-tight text-surface-900 sm:text-5xl">Google wyłącza Perspective API. Oto alternatywa.</h1>
       <p class="mx-auto mt-4 max-w-2xl text-lg text-surface-500">
@@ -220,7 +222,9 @@ const faqItems = [
     </div>
   </section>
 
+  <PerspectiveShutdown />
+
   <RelatedComparisons />
 
-  <CTASection title="Nie czekaj na wyłączenie." subtitle="Przetestuj OpenModeration w trybie sandbox na własnych komentarzach, niczego nie ukrywając. Za darmo do 1000 analizowanych komentarzy miesięcznie." buttonText="Umów rozmowę" buttonHref={localizePath('/book-a-call', locale)} />
+  <CTASection title={perspective.pl.ctaT} subtitle={perspective.pl.ctaS} buttonText="Umów rozmowę" buttonHref={localizePath('/book-a-call', locale)} />
 </BaseLayout>

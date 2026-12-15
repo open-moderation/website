@@ -1,0 +1,36 @@
+---
+// Fin de Perspective API : ce qui casse selon l'outil, et correspondance des catégories. Données : data/perspective.ts.
+import { ATTRIBUTES, perspective, SOURCES } from '../data/perspective';
+const seg = Astro.url.pathname.split('/')[1];
+const p = perspective[seg] ?? perspective.en;
+---
+
+<section class="bg-surface-50 py-16 sm:py-20">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl font-bold tracking-tight text-surface-900 sm:text-4xl">{p.casesH2}</h2>
+    <dl class="mt-8 grid gap-4 md:grid-cols-3">
+      {p.cases.map(([t, b, s]) => (
+        <div class="rounded-2xl bg-white p-6 ring-1 ring-surface-200">
+          <dt class="text-lg font-semibold text-surface-900">{t}</dt>
+          <dd class="mt-2 text-surface-600">{b}{s && <> <a class="font-medium text-brand-600 hover:text-brand-500" href={SOURCES[s as 'coral']} rel="noopener noreferrer" target="_blank">{p.source}</a></>}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h2 class="mt-16 text-3xl font-bold tracking-tight text-surface-900 sm:text-4xl">{p.mapH2}</h2>
+    <p class="mt-4 max-w-3xl text-lg text-surface-600">{p.mapLede}</p>
+    <div class="mt-8 overflow-hidden rounded-2xl bg-white ring-1 ring-surface-200">
+      <table class="!table w-full text-left">
+        <thead><tr class="bg-surface-100"><th scope="col" class="px-4 py-4 font-semibold text-surface-900 sm:px-6">{p.from}</th><th scope="col" class="px-4 py-4 font-semibold text-brand-700 sm:px-6">{p.to}</th></tr></thead>
+        <tbody class="divide-y divide-surface-200">
+          {ATTRIBUTES.map(([a, c]) => (
+            <tr>
+              <td class="px-4 py-3.5 font-mono text-sm text-surface-700 sm:px-6">{a.split('_').map((w, i) => <>{i > 0 && <>_<wbr /></>}{w}</>)}</td>
+              <td class="px-4 py-3.5 text-surface-900 sm:px-6">{c ? <code class="font-mono text-sm font-semibold text-brand-700">{c}</code> : p.words}{a === 'SEVERE_TOXICITY' && `, ${p.severe}`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
