@@ -1,18 +1,20 @@
 ---
 // Tableau comparatif lisible par les moteurs et les IA. `strong` : numéro de la colonne mise en avant.
+import { nbsp } from '../data/nbsp';
 export interface Props { title: string; head: string[]; rows: string[][]; strong?: number }
 const { title, head, rows, strong } = Astro.props;
 ---
 
 <table class="ct" aria-label={title} tabindex="0">
   <thead><tr>{head.map((h, i) => (h ? <th scope="col" class:list={{ strong: i === strong }}>{h}</th> : <td />))}</tr></thead>
-  <tbody>{rows.map((r) => <tr>{r.map((cell, i) => (i === 0 ? <th scope="row">{cell}</th> : <td class:list={{ strong: i === strong }} data-head={head[i]}>{cell}</td>))}</tr>)}</tbody>
+  <tbody>{rows.map((r) => <tr>{r.map((cell, i) => (i === 0 ? <th scope="row">{cell}</th> : <td class:list={{ strong: i === strong }} data-head={head[i]}>{nbsp(cell)}</td>))}</tr>)}</tbody>
 </table>
 
 <style>
   main .ct, .ct { display: table !important; width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
   th, td { padding: 1rem 1.25rem; vertical-align: top; line-height: 1.45; color: var(--color-surface-700); border-bottom: 1px solid var(--color-surface-200); }
   thead th { font-family: var(--font-display); font-size: 1.0625rem; color: var(--color-surface-900); }
+  thead th:first-child { padding-left: 0; }
   tbody th { padding-left: 0; font-weight: 600; color: var(--color-surface-900); }
   .strong { background: var(--color-brand-700); color: #fff; border-color: rgba(255, 255, 255, .25); font-weight: 600; }
   thead .strong { color: #fff; border-radius: 18px 18px 0 0; }

@@ -4,6 +4,7 @@ import { getLocale, localizePath } from '../i18n/routes';
 import { comparisonFamilies } from '../data/maillage';
 import UseCaseLinks from './UseCaseLinks.astro';
 import RelatedArticles from './RelatedArticles.astro';
+import { duels, duelSlug, vendors } from '../data/versus';
 
 const locale = getLocale(Astro.url.pathname);
 const current = Astro.url.pathname.replace(/\/$/, '').split('/').pop() ?? '';
@@ -27,6 +28,9 @@ const group = groups[groupIndex];
 const family = comparisonFamilies[groupIndex];
 const picks = [...group.filter((s) => s !== current), ...groups.flat().filter((s) => !group.includes(s))].filter((s, i, a) => s !== current && a.indexOf(s) === i).slice(0, 6);
 
+// Duels entre concurrents : pages en anglais seulement.
+const versus = locale === 'en' ? duels.filter((d) => [d.a, d.b].some((v) => vendors[v].page === `/alternatives/${current}`)) : [];
+
 const t = {
   en: ['Related comparisons', 'alternative', 'All comparisons'], fr: ['Comparatifs proches', 'alternative', 'Tous les comparatifs'],
   es: ['Comparativas relacionadas', 'alternativa', 'Todas las comparativas'], de: ['Ähnliche Vergleiche', 'Alternative', 'Alle Vergleiche'],
@@ -48,6 +52,11 @@ const t = {
         </li>
       ))}
     </ul>
+    {versus.length > 0 && (
+      <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-1">
+        {versus.map((d) => <li><a href={`/alternatives/${duelSlug(d)}`} class="inline-block py-2 text-sm font-semibold text-brand-700 underline underline-offset-4">{vendors[d.a].name} vs {vendors[d.b].name}</a></li>)}
+      </ul>
+    )}
     <p class="mt-5"><a href={localizePath('/alternatives', locale)} class="inline-block py-2 text-sm font-semibold text-brand-700">{t[2]} &rarr;</a></p>
     <UseCaseLinks keys={family.useCases} bare />
     <RelatedArticles slugs={family.articles} bare />

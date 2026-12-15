@@ -1,0 +1,35 @@
+---
+// Les quatre types d'outils : chaque type s'ouvre au clic et montre pour qui il est fait.
+export interface Props { rows: string[][]; label: string }
+const { rows, label } = Astro.props;
+const icons = ['M3 5h18l-7 8v6l-4 2v-8z', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4', 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'];
+---
+
+<div class="tt">
+  {rows.map(([name, how, best], i) => (
+    <details name="tool-types" open={i === 2}>
+      <summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={icons[i]} /></svg></span><span><strong>{name}</strong><span class="how">{how}</span></span></summary>
+      <p><span>{label}</span>{best}</p>
+    </details>
+  ))}
+</div>
+
+<style>
+  .tt { display: grid; gap: .75rem; border: 1px solid var(--color-surface-200); border-radius: 24px; background: var(--color-surface-50); padding: 1rem; box-shadow: 0 30px 60px -32px rgba(15, 23, 42, .35); }
+  details { border: 1px solid var(--color-surface-200); border-radius: 14px; background: #fff; interpolate-size: allow-keywords; transition: border-color .25s, box-shadow .25s; }
+  details[open] { border-color: var(--color-brand-600); box-shadow: 0 0 0 1px var(--color-brand-600); }
+  details::details-content { height: 0; overflow: hidden; transition: height .35s ease, content-visibility .35s allow-discrete; }
+  details[open]::details-content { height: auto; }
+  summary { display: flex; align-items: center; gap: .875rem; padding: .875rem 1rem; cursor: pointer; list-style: none; border-radius: 14px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 3px solid var(--color-brand-300); outline-offset: 2px; }
+  .ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--color-surface-100); transition: background .25s; }
+  .ic svg { width: 21px; fill: none; stroke: var(--color-surface-700); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .25s; }
+  [open] .ic { background: var(--color-brand-600); }
+  [open] .ic svg { stroke: #fff; }
+  strong { display: block; font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; color: var(--color-surface-900); }
+  .how { font-size: .9375rem; color: var(--color-surface-600); }
+  p { padding: 0 1rem 1rem 4.5rem; font-weight: 500; line-height: 1.4; color: var(--color-surface-900); }
+  p span { display: block; font-size: .8125rem; font-weight: 400; color: var(--color-surface-500); }
+  @media (prefers-reduced-motion: reduce) { details, details::details-content, .ic, .ic svg { transition: none; } }
+</style>

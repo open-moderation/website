@@ -4,20 +4,21 @@ import PromptActions from './PromptActions.astro';
 import { getLocale } from '../i18n/routes';
 import { mcpCopy } from '../data/mcp';
 const c = mcpCopy(getLocale(Astro.url.pathname));
-const tint = ['coral', 'lilac', 'sky'];
+// 4 (polémique) et 7 (DSA) sont déjà dans le studio de la même page.
+const uses = c.uses.filter((_, i) => i !== 4 && i !== 7);
 ---
 
 <div class="explorer" data-explorer>
   <div class="list" role="tablist" aria-label={c.useTitle} hidden>
-    {c.uses.map((u, i) => (
+    {uses.map((u, i) => (
       <button type="button" role="tab" id={`use-tab-${i}`} aria-controls={`use-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
         <span class="who">{u.who}</span><span class="what">{u.title}</span>
       </button>
     ))}
   </div>
   <div class="panes">
-    {c.uses.map((u, i) => (
-      <article id={`use-${i}`} class={`pane ${tint[i % 3]}`}>
+    {uses.map((u, i) => (
+      <article id={`use-${i}`} class="pane">
         <p class="text-sm font-semibold text-surface-700">{u.who}</p>
         <h3 class="mt-1 text-2xl font-bold tracking-tight">{u.title}</h3>
         <p class="mt-2 max-w-xl text-surface-700">{u.text}</p>
@@ -30,11 +31,8 @@ const tint = ['coral', 'lilac', 'sky'];
 
 <style>
   .panes { display: grid; gap: 1rem; }
-  .pane { display: flex; flex-direction: column; border-radius: 28px; padding: 1.5rem; }
-  .coral { background: #fde6d0; }
-  .lilac { background: #ebe5ff; }
-  .sky { background: #dcecff; }
-  .prompt { margin: 1.5rem 0; flex: 1; border-radius: 22px 22px 22px 6px; background: #fff; padding: 1.25rem 1.5rem; font-size: 1.125rem; line-height: 1.55; color: var(--color-surface-900); }
+  .pane { display: flex; flex-direction: column; border: 1px solid var(--color-surface-200); border-radius: 24px; background: #fff; padding: 1.5rem; box-shadow: 0 30px 60px -32px rgba(15, 23, 42, .35); }
+  .prompt { margin: 1.5rem 0; flex: 1; border-radius: 20px 20px 20px 5px; background: var(--color-surface-100); padding: 1.25rem 1.5rem; font-size: 1.125rem; line-height: 1.55; color: var(--color-surface-900); }
   .list[hidden] { display: none; }
   .list button { text-align: left; border-radius: 14px; transition: background .2s; }
   .list button:focus-visible { outline: 3px solid var(--color-brand-600); outline-offset: -3px; }

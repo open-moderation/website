@@ -1,0 +1,55 @@
+---
+// Page « alternative à … », données sourcées dans src/data/vendorPages.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import CompareTable from './CompareTable.astro';
+import CTASection from './CTASection.astro';
+import FaceOff from './FaceOff.astro';
+import FAQ from './FAQ.astro';
+import RelatedComparisons from './RelatedComparisons.astro';
+import { getLocale, localizePath } from '../i18n/routes';
+import { bookingUrl } from '../i18n/ui';
+import { pages, ui, vendorMeta, type VendorId } from '../data/vendorPages';
+
+const { id } = Astro.props as { id: VendorId };
+const locale = getLocale(Astro.url.pathname);
+const l = (p: string) => localizePath(p, locale);
+const u = ui[locale], p = pages[id][locale], m = vendorMeta[id];
+const pageUrl = `https://www.openmoderation.com${l(m.path)}`;
+const faq = [...p.faq, u.test].map(([question, answer]) => ({ question, answer }));
+const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': pageUrl, url: pageUrl, name: p.title, description: p.description, inLanguage: locale, dateModified: '2026-12-15', about: { '@id': 'https://www.openmoderation.com/#software' }, citation: m.sources };
+const wrap = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+---
+
+<BaseLayout title={p.title} description={p.description} jsonLd={jsonLd}>
+  <Breadcrumb items={[{ label: u.home, href: l('/') }, { label: u.crumb, href: l('/alternatives') }, { label: m.name }]} />
+  <section class="bg-gradient-to-b from-brand-50 to-white">
+    <div class={`${wrap} pb-16 pt-8 lg:pt-12`}>
+      <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div>
+      <h1 class="text-4xl font-extrabold leading-[1.06] tracking-tight text-surface-900 [text-wrap:balance] sm:text-5xl">{p.h1}</h1>
+      <p class="mt-6 text-xl leading-relaxed text-surface-800">{p.intro}</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href={bookingUrl(locale)} target="_blank" rel="noopener" data-attr={`vendor-book-${id}`} class="inline-flex items-center justify-center rounded-lg bg-brand-900 px-6 py-3 text-sm font-semibold text-white">{u.book}</a>
+        <a href="https://app.openmoderation.com/signup" class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700">{u.tryIt}</a>
+      </div>
+      <p class="mt-6 text-sm text-surface-500">{u.facts(m.name)} <time datetime="2026-12-15">{u.date}</time>. {m.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s} rel="nofollow noopener" target="_blank" class="underline underline-offset-2">{s.replace(/https:\/\/(www\.)?/, '')}</a></>)}</p>
+        </div>
+        <FaceOff a={m.name} b="OpenModeration" rows={[0, 1, 6].map((i) => [u.criteria[i], p.rows[i], u.om[i]])} />
+      </div>
+      <div class="mt-12 grid gap-5 md:grid-cols-2">
+        <div class="rounded-2xl border border-surface-200 bg-white p-7 shadow-sm"><h2 class="text-2xl font-bold tracking-tight text-surface-900">{u.choose(m.name)}</h2><p class="mt-3 text-lg leading-relaxed text-surface-800">{p.best}</p></div>
+        <div class="rounded-2xl border border-surface-200 bg-white p-7 shadow-sm"><h2 class="text-2xl font-bold tracking-tight text-surface-900">{u.chooseUs}</h2><p class="mt-3 text-lg leading-relaxed text-surface-800">{u.us}</p><a href={l('/pricing')} class="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-4">{u.usLink}</a></div>
+      </div>
+    </div>
+  </section>
+  <section class="bg-surface-50 py-20">
+    <div class={wrap}>
+      <h2 class="mb-8 text-3xl font-bold tracking-tight text-surface-900 sm:text-4xl">{u.table(m.name)}</h2>
+      <CompareTable title={u.table(m.name)} head={['', m.name, 'OpenModeration']} rows={u.criteria.map((c, i) => [c, p.rows[i], u.om[i]])} strong={2} />
+    </div>
+  </section>
+  <section class="bg-white py-20"><div class={wrap}><FAQ items={faq} title={u.faq} /></div></section>
+  <RelatedComparisons />
+  <CTASection title={u.cta[0]} subtitle={u.cta[1]} buttonText={u.tryIt} buttonHref="https://app.openmoderation.com/signup" />
+</BaseLayout>

@@ -1,0 +1,65 @@
+---
+// Compositeur de question. Sans JavaScript, la première question reste lisible et copiable à la main.
+import PromptActions from './PromptActions.astro';
+import { getLocale } from '../i18n/routes';
+import { builder } from '../data/mcpBuilder';
+const b = builder[getLocale(Astro.url.pathname)];
+const groups = [b.goals, b.when, b.where, b.out];
+const first = [b.read.replace('{p}', b.when[0][1]).replace('{w}', b.where[0][1]), b.goals[0][1], b.out[0][1]];
+---
+
+<div class="mb" data-builder data-read={b.read} data-parts={JSON.stringify(groups.map((g) => g.map(([, t]) => t)))}>
+  <div class="pick">
+    {groups.map((g, n) => (
+      <fieldset>
+        <legend>{b.labels[n]}</legend>
+        {g.map(([label], i) => <label><input type="radio" name={`mb-${n}`} value={i} checked={i === 0} /><span>{label}</span></label>)}
+      </fieldset>
+    ))}
+  </div>
+  <div class="res">
+    <p class="lab">{b.result}</p>
+    <p class="say" aria-live="polite">{first.map((t, i) => <><span data-part={i}>{t}</span>{' '}</>)}</p>
+    <PromptActions prompt={first.join(' ')} name={b.title} />
+  </div>
+</div>
+
+<style>
+  .mb { display: grid; overflow: hidden; border: 1px solid var(--color-surface-200); border-radius: 24px; background: #fff; box-shadow: 0 30px 60px -32px rgba(15, 23, 42, .35); }
+  .pick { display: grid; gap: 1.375rem; padding: 1.5rem; }
+  legend { margin-bottom: .5rem; font-weight: 600; color: var(--color-surface-900); }
+  label { position: relative; display: inline-block; margin: 0 .375rem .5rem 0; cursor: pointer; }
+  input { position: absolute; opacity: 0; }
+  label span { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid var(--color-surface-200); border-radius: 12px; padding: 0 1rem; font-size: .9375rem; font-weight: 500; color: var(--color-surface-800); transition: background .2s, border-color .2s, color .2s; }
+  label:hover span { border-color: var(--color-brand-400); }
+  input:checked + span { border-color: var(--color-brand-700); background: var(--color-brand-700); color: #fff; }
+  input:focus-visible + span { outline: 3px solid var(--color-brand-300); outline-offset: 2px; }
+  .res { display: flex; flex-direction: column; justify-content: center; background: var(--color-surface-100); padding: 1.5rem; }
+  .lab { font-size: .875rem; color: var(--color-surface-500); }
+  .say { margin: .75rem 0 1.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; color: var(--color-surface-900); }
+  .say :global(.new) { animation: flash 1s ease-out; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  @keyframes flash { from { background: #fde68a; } to { background: transparent; } }
+  @media (min-width: 1024px) { .mb { grid-template-columns: 1fr 1fr; } .pick, .res { padding: 2.25rem; } .say { min-height: 13rem; font-size: 1.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .say :global(.new) { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-builder]').forEach((root) => {
+    const parts: string[][] = JSON.parse(root.dataset.parts!), read = root.dataset.read!;
+    const out = Array.from(root.querySelectorAll<HTMLElement>('[data-part]'));
+    const copy = root.querySelector<HTMLElement>('[data-copy]')!, links = root.querySelectorAll<HTMLAnchorElement>('a[href*="?q="]');
+    const sync = () => {
+      const [goal, when, where, form] = parts.map((p, n) => p[Number(root.querySelector<HTMLInputElement>(`[name="mb-${n}"]:checked`)!.value)]);
+      const text = [read.replace('{p}', when).replace('{w}', where), goal, form];
+      out.forEach((el, i) => {
+        if (el.textContent === text[i]) return;
+        el.textContent = text[i];
+        el.classList.remove('new'); void el.offsetWidth; el.classList.add('new');
+      });
+      copy.dataset.copy = text.join(' ');
+      links.forEach((a) => { a.href = `${a.href.split('?')[0]}?q=${encodeURIComponent(text.join(' '))}`; });
+    };
+    root.addEventListener('change', sync);
+    sync();
+  });
+</script>

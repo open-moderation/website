@@ -8,8 +8,10 @@ import FAQ from './FAQ.astro';
 import InsightHero from './InsightHero.astro';
 import InsightLinks from './InsightLinks.astro';
 import McpDemo from './McpDemo.astro';
+import StudioDoc from './StudioDoc.astro';
 import PromptActions from './PromptActions.astro';
 import { getLocale, localizePath } from '../i18n/routes';
+import { studio } from '../data/mcpStudio';
 import { bookingUrl, useTranslations } from '../i18n/ui';
 import { glossaryBase, glossaryTerms } from '../data/glossary';
 import { mcpCopy } from '../data/mcp';
@@ -26,7 +28,7 @@ const site = 'https://www.openmoderation.com';
 const pageUrl = `${site}${localizePath(insightPaths[id], locale)}`;
 const term = id === 'dsa' ? glossaryTerms(locale).find((g) => g.id === 'transparency-report') : undefined;
 const parent = id === 'dsa' ? { label: t('nav.dsa'), href: localizePath('/dsa-compliance', locale) } : { label: c.product };
-const others = (['mcp', 'analysis', 'readers', 'dsa'] as const).filter((x) => x !== id);
+const others = ({ panel: ['mcp', 'readers', 'alert'], alert: ['mcp', 'analysis', 'panel'], analysis: ['mcp', 'alert', 'readers'], readers: ['mcp', 'panel', 'analysis'], dsa: ['mcp', 'alert', 'analysis'] } as const)[id];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -38,13 +40,13 @@ const jsonLd = {
 };
 const wrap = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const h2 = 'text-3xl font-bold tracking-tight text-surface-900 [text-wrap:balance] sm:text-4xl';
-const tint = ['#fde6d0', '#ebe5ff', '#dcecff'];
+const doc = { panel: 0, alert: 1, dsa: 5 }[id as string];
 ---
 
 <BaseLayout title={p.title} description={p.description} jsonLd={jsonLd}>
   <Breadcrumb items={[{ label: c.home, href: localizePath('/', locale) }, parent, { label: p.crumb }]} />
 
-  <section class="bg-white">
+  <section class="bg-gradient-to-b from-brand-50 to-white">
     <div class={`${wrap} pb-16 pt-8 lg:pt-12`}>
       <div class={id === 'analysis' ? 'mb-10 max-w-4xl' : 'grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]'}>
         <div>
@@ -55,7 +57,8 @@ const tint = ['#fde6d0', '#ebe5ff', '#dcecff'];
             <a href="#prompts" class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700 transition hover:bg-surface-50">{p.promptsTitle}</a>
           </div>
         </div>
-        {id !== 'analysis' && <InsightHero id={id} />}
+        {id === 'readers' && <InsightHero />}
+        {doc !== undefined && <figure class="play"><StudioDoc kind={doc} /><figcaption class="mt-4 text-center text-xs text-surface-500">{studio[locale].note}</figcaption></figure>}
       </div>
       {id === 'analysis' && <McpDemo start={1} />}
       <div class="mx-auto mt-14 max-w-4xl">
@@ -97,7 +100,7 @@ const tint = ['#fde6d0', '#ebe5ff', '#dcecff'];
       <h2 class={`${h2} mb-8`}>{p.promptsTitle}</h2>
       <div class="grid gap-5 lg:grid-cols-3">
         {p.prompts.map((prompt, i) => (
-          <div class="flex flex-col justify-between gap-6 rounded-2xl p-6" style={`background:${tint[i]}`}>
+          <div class="flex flex-col justify-between gap-6 rounded-2xl border border-surface-200 bg-white p-6 shadow-sm">
             <p class="text-lg leading-relaxed text-surface-900">{prompt}</p>
             <PromptActions prompt={prompt} name={`${p.crumb} ${i + 1}`} />
           </div>

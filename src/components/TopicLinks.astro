@@ -1,0 +1,21 @@
+---
+// Liens vers les pages de sujet (maillage interne). `ids` : sujets à montrer.
+import { getLocale, localizePath } from '../i18n/routes';
+import { insightUi } from '../data/insights';
+import { topicPaths, topics, type TopicId } from '../data/topics';
+export interface Props { ids: TopicId[]; extra?: Array<{ label: string; href: string }> }
+const { ids, extra = [] } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
+const cards = [...ids.map((id) => ({ label: topics[id][locale].h1, href: topicPaths[id] })), ...extra];
+---
+
+<section class="bg-white py-16">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <h2 class="mb-8 text-2xl font-bold tracking-tight text-surface-900 sm:text-3xl">{insightUi[locale].related}</h2>
+    <ul class:list={['grid gap-3', cards.length > 1 && 'md:grid-cols-2', cards.length > 2 && 'lg:grid-cols-3']}>
+      {cards.map((card) => (
+        <li><a href={localizePath(card.href, locale)} class="om-link-card h-full"><span>{card.label}</span><span class="text-brand-600" aria-hidden="true">&rarr;</span></a></li>
+      ))}
+    </ul>
+  </div>
+</section>

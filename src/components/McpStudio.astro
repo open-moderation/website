@@ -1,0 +1,107 @@
+---
+// Six livrables finis, un par onglet. Sans JavaScript, tous sont affichés à la suite.
+import PromptActions from './PromptActions.astro';
+import StudioDoc from './StudioDoc.astro';
+import { getLocale } from '../i18n/routes';
+import { mcpCopy } from '../data/mcp';
+import { studio } from '../data/mcpStudio';
+import { nbsp } from '../data/nbsp';
+
+const locale = getLocale(Astro.url.pathname);
+const s = studio[locale];
+const icons = [
+  'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a4 4 0 100-8 4 4 0 000 8zM21 20v-1a4 4 0 00-3-3.900M16 3.100a4 4 0 010 7.800', 'M3 17l6-6 4 4 8-9M15 6h6v6', 'M3 4h18v12H3zM8 21l4-5 4 5M8 12V9M12 12V7M16 12v-2',
+  'M12 3v18M5 7l-3 7h6zM19 7l-3 7h6zM5 7h14', 'M3 6h18v13H3zM3 7l9 7 9-7', 'M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3',
+];
+---
+
+<div class="st" data-studio>
+  <div class="tabs" role="tablist" aria-label={s.title} hidden>
+    {s.tabs.map((t, i) => (
+      <button type="button" role="tab" id={`st-tab-${i}`} aria-controls={`st-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-attr={`mcp-studio-${i}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i]} /></svg>{t}
+      </button>
+    ))}
+  </div>
+  <div class="panes">
+    {s.tabs.map((tab, i) => (
+      <section id={`st-${i}`} class="pane" aria-label={tab}>
+        <div class="q">
+          <p class="lab">{s.ask}</p>
+          <p class="say">{nbsp(s.prompts[i])}</p>
+          <PromptActions prompt={s.prompts[i]} name={tab} />
+        </div>
+        <div class={`desk d${i}`}>
+          <StudioDoc kind={i} />
+        </div>
+      </section>
+    ))}
+  </div>
+  <p class="note">{s.note}</p>
+</div>
+
+<style>
+  .tabs { display: flex; gap: .5rem; overflow-x: auto; margin: 0 -1rem 1rem; padding: 2px 1rem; scrollbar-width: none; }
+  .tabs[hidden] { display: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; display: flex; align-items: center; gap: .625rem; min-height: 3rem; border: 1px solid var(--color-surface-200); border-radius: 12px; background: #fff; padding: .5rem 1rem; text-align: left; font-size: .9375rem; font-weight: 600; line-height: 1.25; color: var(--color-surface-700); transition: border-color .2s, color .2s, background .2s; }
+  .tabs button:hover { border-color: var(--color-brand-400); color: var(--color-surface-900); }
+  .tabs button[aria-selected='true'] { border-color: var(--color-brand-700); background: var(--color-brand-700); color: #fff; }
+  .tabs button:focus-visible { outline: 3px solid var(--color-brand-300); outline-offset: 1px; }
+  .tabs svg { flex: none; width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .panes { display: grid; gap: 1.5rem; }
+  .pane { display: grid; overflow: hidden; border: 1px solid var(--color-surface-200); border-radius: 24px; background: #fff; box-shadow: 0 30px 60px -32px rgba(15, 23, 42, .35); }
+  .q { display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem; }
+  .lab { margin-bottom: .625rem; font-size: .875rem; color: var(--color-surface-500); }
+  .say { margin-bottom: 1.25rem; border-radius: 20px 20px 20px 5px; background: var(--color-brand-700); padding: 1rem 1.25rem; font-weight: 500; line-height: 1.5; color: #fff; }
+  .desk { display: grid; align-items: center; background: radial-gradient(circle at 1px 1px, var(--color-surface-300) 1px, transparent 0) 0 0 / 20px 20px var(--color-surface-100); padding: 1.25rem; }
+  .note { margin-top: 1rem; font-size: .8125rem; color: var(--color-surface-500); }
+
+  .ready .pane { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+  .ready .pane.on { visibility: visible; opacity: 1; }
+  @media (max-width: 899px) { .ready .pane { display: none; } .ready .pane.on { display: grid; } }
+  @media (min-width: 640px) { .desk { padding: 2rem; } }
+  @media (min-width: 900px) {
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 0 0 1.25rem; padding: 0; }
+    .pane { grid-template-columns: 1fr 1.45fr; min-height: 33rem; }
+    .q { justify-content: center; padding: 2rem; }
+  }
+  @media (min-width: 1200px) { .tabs { grid-template-columns: repeat(6, 1fr); } .tabs button { flex-direction: column; align-items: flex-start; justify-content: space-between; padding: .875rem 1rem; } }
+</style>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-studio]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[role=tablist]')!;
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('.pane'));
+    const count = (pane: HTMLElement) => pane.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const end = Number(el.dataset.count), from = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - from) / 1100);
+        el.textContent = Math.round(end * (1 - (1 - t) ** 3)).toLocaleString(document.documentElement.lang);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
+      panes.forEach((p, n) => { p.classList.toggle('on', n === i); p.classList.toggle('play', n === i); });
+      if (!calm) count(panes[i]);
+      if (focus) tabs[i].focus();
+    };
+    panes.forEach((p, i) => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[i].id); });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (step) { e.preventDefault(); show((i + step + tabs.length) % tabs.length, true); }
+      });
+    });
+    list.hidden = false;
+    root.classList.add('ready');
+    panes[0].classList.add('on');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { panes[0].classList.contains('on') && show(0); io.disconnect(); } }, { threshold: 0.2 });
+    io.observe(root);
+  });
+</script>

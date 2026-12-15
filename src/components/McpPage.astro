@@ -6,17 +6,23 @@ import CompareTable from './CompareTable.astro';
 import CTASection from './CTASection.astro';
 import FAQ from './FAQ.astro';
 import InsightLinks from './InsightLinks.astro';
+import McpBuilder from './McpBuilder.astro';
 import McpDemo from './McpDemo.astro';
-import OutputVisual from './OutputVisual.astro';
+import McpRoutines from './McpRoutines.astro';
+import McpStudio from './McpStudio.astro';
 import PromptExplorer from './PromptExplorer.astro';
 import { getLocale, localizePath } from '../i18n/routes';
 import { bookingUrl } from '../i18n/ui';
 import { mcpCopy, mcpServerUrl } from '../data/mcp';
 import { demoCopy } from '../data/mcpDemo';
+import { builder } from '../data/mcpBuilder';
+import { studio } from '../data/mcpStudio';
 
 const locale = getLocale(Astro.url.pathname);
 const c = mcpCopy(locale);
 const d = demoCopy[locale];
+const st = studio[locale];
+const bd = builder[locale];
 const site = 'https://www.openmoderation.com';
 const pageUrl = `${site}${localizePath('/product/mcp', locale)}`;
 const snippets = [
@@ -28,7 +34,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebPage', '@id': pageUrl, url: pageUrl, name: c.title, description: c.description, inLanguage: locale, datePublished: '2026-12-15', dateModified: '2026-12-15', isPartOf: { '@id': `${site}/#website` }, mainEntity: { '@id': `${pageUrl}#connector` } },
-    { '@type': 'SoftwareApplication', '@id': `${pageUrl}#connector`, name: 'OpenModeration MCP', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', description: c.short, url: pageUrl, featureList: c.uses.map((u) => u.title), publisher: { '@id': `${site}/#organization` } },
+    { '@type': 'SoftwareApplication', '@id': `${pageUrl}#connector`, name: 'OpenModeration MCP', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', description: c.short, url: pageUrl, featureList: [...st.tabs, ...c.uses.map((u) => u.title)], publisher: { '@id': `${site}/#organization` } },
     { '@type': 'HowTo', name: c.setupTitle, inLanguage: locale, step: c.setup.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) },
     { '@type': 'FAQPage', '@id': `${pageUrl}#faq`, inLanguage: locale, mainEntity: c.faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) },
   ],
@@ -48,7 +54,7 @@ const h2 = 'text-3xl font-bold tracking-tight text-surface-900 [text-wrap:balanc
           <p class="text-lg leading-relaxed text-surface-600">{c.intro}</p>
           <div class="mt-6 flex flex-col gap-3 sm:flex-row">
             <a href={bookingUrl(locale)} target="_blank" rel="noopener" data-attr="mcp-book" class="inline-flex items-center justify-center rounded-lg bg-brand-900 px-6 py-3 text-sm font-semibold text-white">{c.book}</a>
-            <a href="#prompts" class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700 transition hover:bg-surface-50">{c.seePrompts}</a>
+            <a href="#studio" class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700 transition hover:bg-surface-50">{c.seePrompts}</a>
           </div>
         </div>
       </div>
@@ -60,6 +66,22 @@ const h2 = 'text-3xl font-bold tracking-tight text-surface-900 [text-wrap:balanc
     </div>
   </section>
 
+  <section id="studio" class="scroll-mt-16 bg-surface-50 py-20">
+    <div class={wrap}>
+      <h2 class={h2}>{st.title}</h2>
+      <p class="mb-8 mt-3 text-lg text-surface-600">{st.intro}</p>
+      <McpStudio />
+    </div>
+  </section>
+
+  <section class="bg-white py-20">
+    <div class={wrap}>
+      <h2 class={h2}>{bd.title}</h2>
+      <p class="mb-8 mt-3 text-lg text-surface-600">{bd.intro}</p>
+      <McpBuilder />
+    </div>
+  </section>
+
   <section id="prompts" class="scroll-mt-16 border-t border-surface-100 bg-white py-20">
     <div class={wrap}>
       <h2 class={h2}>{c.useTitle}</h2>
@@ -68,18 +90,12 @@ const h2 = 'text-3xl font-bold tracking-tight text-surface-900 [text-wrap:balanc
     </div>
   </section>
 
-  <section class="bg-surface-50 py-20">
+  <section class="bg-surface-950 py-20">
     <div class={wrap}>
-      <h2 class={`${h2} mb-10 max-w-3xl`}>{c.outTitle}</h2>
-      <dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {c.outputs.map((o, i) => (
-          <div>
-            <OutputVisual kind={i} />
-            <dt class="mt-5 text-lg font-bold text-surface-900">{o.title}</dt>
-            <dd class="mt-1 leading-relaxed text-surface-600">{o.text}</dd>
-          </div>
-        ))}
-      </dl>
+      <h2 class={h2.replace('text-surface-900', 'text-white')}>{st.chains.title}</h2>
+      <p class="mb-10 mt-4 max-w-3xl text-lg leading-relaxed text-surface-300">{st.chains.intro}</p>
+      <McpRoutines />
+      <p class="mt-6 max-w-3xl text-sm text-surface-300">{st.chains.note}</p>
     </div>
   </section>
 
@@ -128,7 +144,7 @@ const h2 = 'text-3xl font-bold tracking-tight text-surface-900 [text-wrap:balanc
     </div>
   </section>
 
-  <InsightLinks ids={['analysis', 'readers', 'dsa']} />
+  <InsightLinks ids={['panel', 'alert', 'readers', 'analysis', 'dsa']} />
 
   <section id="faq" class="border-t border-surface-100 bg-white py-20">
     <div class={wrap}><FAQ items={c.faq} title={c.faqTitle} disableJsonLd /></div>

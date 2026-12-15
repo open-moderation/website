@@ -8,7 +8,6 @@ export interface McpCopy {
   shortTitle: string; short: string;
   useTitle: string; useIntro: string; ask: string;
   uses: Array<{ who: string; title: string; text: string; prompt: string }>;
-  outTitle: string; outputs: Array<{ title: string; text: string }>;
   setupTitle: string; setup: string[]; urlLabel: string; cliLabel: string; copy: string; copied: string;
   safeTitle: string; safe: Array<{ title: string; text: string }>;
   limitsTitle: string; limits: string;
@@ -43,13 +42,6 @@ const fr: McpCopy = {
     { who: 'Community managers', title: 'Enrichir la FAQ', text: 'Les mêmes questions reviennent ? Autant y répondre une fois pour toutes.', prompt: "Quelles sont les 10 questions les plus fréquentes de nos abonnés ce mois-ci ? Rédige une réponse type pour chacune, à faire valider." },
     { who: 'Juridique et conformité', title: 'Préparer le rapport DSA', text: 'Volumes, décisions automatiques et humaines, signalements : la matière du rapport de transparence est déjà là.', prompt: "Prépare un brouillon de rapport de transparence DSA pour l'année : contenus modérés, refus par plateforme, signalements et suites données, décisions corrigées à la main." },
     { who: 'Modération', title: 'Affiner la charte', text: 'Les décisions corrigées par un humain montrent où la règle est floue.', prompt: "Regarde les décisions corrigées à la main ce mois-ci. Quels types de cas reviennent ? Propose une précision de notre charte pour chacun." },
-  ],
-  outTitle: 'Et le résultat, au format qui vous sert',
-  outputs: [
-    { title: 'Une présentation', text: "Le bilan du mois en quelques diapositives, si votre assistant sait créer des fichiers PowerPoint." },
-    { title: 'Des graphiques', text: "L'évolution des volumes et des refus, par jour, par semaine, par mois ou par plateforme." },
-    { title: 'Un rapport', text: 'Une note pour la direction, un brouillon de rapport DSA, un compte rendu hebdomadaire.' },
-    { title: 'Un tableau', text: 'Les commentaires retenus, avec leur lien, leur décision et la raison écrite.' },
   ],
   setupTitle: 'Se connecter en quatre étapes',
   setup: ["Dans votre IA, ajoutez un connecteur MCP distant avec l'adresse ci-dessous.", 'Une page s’ouvre : connectez-vous à OpenModeration. Aucune clé API à copier.', "Choisissez l'espace de travail que l'IA pourra lire.", 'Validez l’accès, puis posez votre première question.'],
@@ -98,13 +90,6 @@ const en: McpCopy = {
     { who: 'Legal and compliance', title: 'Prepare the DSA report', text: 'Volumes, automated and human decisions, notices: the raw material of a transparency report is already there.', prompt: 'Draft a DSA transparency report for the year: moderated content, rejections by platform, user reports and outcomes, decisions corrected by hand.' },
     { who: 'Moderation', title: 'Sharpen your rules', text: 'Decisions corrected by a human show where a rule is unclear.', prompt: 'Look at the decisions corrected by hand this month. Which types of case recur? Suggest a clarification to our guidelines for each.' },
   ],
-  outTitle: 'And the result, in the format you need',
-  outputs: [
-    { title: 'A slide deck', text: 'The monthly review in a few slides, if your assistant can create PowerPoint files.' },
-    { title: 'Charts', text: 'Volumes and rejections over time, by day, week, month or platform.' },
-    { title: 'A report', text: 'A management note, a draft DSA report, a weekly summary.' },
-    { title: 'A table', text: 'The comments that matter, with their link, decision and written reason.' },
-  ],
   setupTitle: 'Connect in four steps',
   setup: ['In your AI, add a remote MCP connector with the address below.', 'A page opens: sign in to OpenModeration. No API key to copy.', 'Choose the workspace the AI may read.', 'Approve access, then ask your first question.'],
   urlLabel: 'Server address', cliLabel: 'In Claude Code', copy: 'Copy', copied: 'Copied',
@@ -152,13 +137,6 @@ const es: McpCopy = {
     { who: 'Legal y cumplimiento', title: 'Preparar el informe DSA', text: 'Volúmenes, decisiones automáticas y humanas, denuncias: la base del informe de transparencia ya está ahí.', prompt: 'Prepara un borrador de informe de transparencia DSA del año: contenidos moderados, rechazos por plataforma, denuncias y su resultado, decisiones corregidas a mano.' },
     { who: 'Moderación', title: 'Afinar las normas', text: 'Las decisiones corregidas por una persona muestran dónde la norma es ambigua.', prompt: 'Revisa las decisiones corregidas a mano este mes. ¿Qué tipos de caso se repiten? Propón una aclaración de nuestras normas para cada uno.' },
   ],
-  outTitle: 'Y el resultado, en el formato que necesitas',
-  outputs: [
-    { title: 'Una presentación', text: 'El balance del mes en unas diapositivas, si tu asistente puede crear archivos de PowerPoint.' },
-    { title: 'Gráficos', text: 'La evolución de volúmenes y rechazos por día, semana, mes o plataforma.' },
-    { title: 'Un informe', text: 'Una nota para la dirección, un borrador de informe DSA, un resumen semanal.' },
-    { title: 'Una tabla', text: 'Los comentarios relevantes, con su enlace, su decisión y el motivo por escrito.' },
-  ],
   setupTitle: 'Conéctate en cuatro pasos',
   setup: ['En tu IA, añade un conector MCP remoto con la dirección de abajo.', 'Se abre una página: inicia sesión en OpenModeration. No hay que copiar ninguna clave API.', 'Elige el espacio de trabajo que la IA podrá leer.', 'Autoriza el acceso y haz tu primera pregunta.'],
   urlLabel: 'Dirección del servidor', cliLabel: 'En Claude Code', copy: 'Copiar', copied: 'Copiado',
@@ -205,13 +183,6 @@ const de: McpCopy = {
     { who: 'Community Management', title: 'FAQ verbessern', text: 'Immer dieselben Fragen? Beantworten Sie sie ein für alle Mal.', prompt: 'Was sind die 10 häufigsten Fragen unserer Follower in diesem Monat? Entwirf für jede eine Standardantwort zur Freigabe.' },
     { who: 'Recht und Compliance', title: 'DSA-Bericht vorbereiten', text: 'Mengen, automatische und menschliche Entscheidungen, Meldungen: Das Material für den Transparenzbericht ist schon da.', prompt: 'Entwirf einen DSA-Transparenzbericht für das Jahr: moderierte Inhalte, Ablehnungen je Plattform, Meldungen und ihr Ausgang, manuell korrigierte Entscheidungen.' },
     { who: 'Moderation', title: 'Regeln schärfen', text: 'Von Menschen korrigierte Entscheidungen zeigen, wo eine Regel unklar ist.', prompt: 'Sieh dir die manuell korrigierten Entscheidungen dieses Monats an. Welche Fälle wiederholen sich? Schlage für jeden eine Präzisierung unserer Richtlinien vor.' },
-  ],
-  outTitle: 'Und das Ergebnis im passenden Format',
-  outputs: [
-    { title: 'Eine Präsentation', text: 'Der Monatsrückblick auf wenigen Folien, sofern Ihr Assistent PowerPoint-Dateien erstellen kann.' },
-    { title: 'Diagramme', text: 'Mengen und Ablehnungen im Zeitverlauf, nach Tag, Woche, Monat oder Plattform.' },
-    { title: 'Ein Bericht', text: 'Eine Notiz für die Leitung, ein Entwurf des DSA-Berichts, ein Wochenüberblick.' },
-    { title: 'Eine Tabelle', text: 'Die relevanten Kommentare mit Link, Entscheidung und schriftlicher Begründung.' },
   ],
   setupTitle: 'In vier Schritten verbunden',
   setup: ['Fügen Sie in Ihrer KI einen entfernten MCP-Connector mit der untenstehenden Adresse hinzu.', 'Eine Seite öffnet sich: Melden Sie sich bei OpenModeration an. Kein API-Schlüssel nötig.', 'Wählen Sie den Arbeitsbereich, den die KI lesen darf.', 'Bestätigen Sie den Zugriff und stellen Sie Ihre erste Frage.'],

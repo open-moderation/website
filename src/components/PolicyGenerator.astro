@@ -1,0 +1,87 @@
+---
+// Générateur de charte : deux choix, un texte prêt à copier. Sans JavaScript, le premier exemple reste lisible.
+import { getLocale } from '../i18n/routes';
+import { topics } from '../data/topics';
+const g = topics.policy[getLocale(Astro.url.pathname)].gen!;
+---
+
+<div class="pg" data-pg data-texts={JSON.stringify({ spirit: g.spirit, extra: g.extra, sanctions: g.sanctions })}>
+  <div class="choices">
+    <h2>{g.title}</h2>
+    {[[g.placeLabel, g.places, 'place'], [g.levelLabel, g.levels, 'level']].map(([label, options, name]) => (
+      <fieldset>
+        <legend>{label}</legend>
+        <div class="opts">
+          {(options as string[]).map((o, i) => <label><input type="radio" name={name as string} value={i} checked={i === 0} /><span>{o}</span></label>)}
+        </div>
+      </fieldset>
+    ))}
+  </div>
+  <div class="sheet">
+    <div data-sheet aria-live="polite">
+      <p class="h">{g.heads[0]}</p><p data-slot="spirit">{g.spirit[0]}</p>
+      <p class="s">{g.heads[1]}</p><p>{g.base} <mark data-slot="extra">{g.extra[0]}</mark></p>
+      <p class="s">{g.heads[2]}</p><p>{g.allowed}</p>
+      <p class="s">{g.heads[3]}</p><p>{g.how}</p>
+      <p class="s">{g.heads[4]}</p><p data-slot="sanctions">{g.sanctions[0]}</p>
+      <p class="s">{g.heads[5]}</p><p>{g.appeal}</p>
+    </div>
+    <button type="button" data-pg-copy data-copied={g.copied} data-attr="policy-copy" hidden>{g.copy}</button>
+  </div>
+</div>
+
+<style>
+  .pg { display: grid; overflow: hidden; border: 1px solid var(--color-surface-200); border-radius: 24px; background: #fff; box-shadow: 0 30px 60px -32px rgba(15, 23, 42, .35); }
+  .choices { border-bottom: 1px solid var(--color-surface-200); background: var(--color-surface-50); padding: 1.5rem; }
+  h2 { font-size: 1.625rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: var(--color-surface-900); }
+  fieldset { margin-top: 1.5rem; }
+  legend { margin-bottom: .625rem; font-weight: 600; color: var(--color-surface-700); }
+  .opts { display: grid; gap: .5rem; }
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; opacity: 0; }
+  label span { display: flex; min-height: 3rem; align-items: center; gap: .75rem; border: 1px solid var(--color-surface-200); border-radius: 12px; background: #fff; padding: 0 1rem; font-weight: 600; color: var(--color-surface-800); transition: border-color .2s, box-shadow .2s; }
+  label span::before { content: ''; width: 18px; height: 18px; border: 2px solid var(--color-surface-300); border-radius: 99px; transition: border .2s; }
+  label:hover span { border-color: var(--color-brand-400); }
+  input:checked + span { border-color: var(--color-brand-700); box-shadow: 0 0 0 1px var(--color-brand-700); }
+  input:checked + span::before { border: 6px solid var(--color-brand-700); }
+  input:focus-visible + span { outline: 3px solid var(--color-brand-300); outline-offset: 2px; }
+  .sheet { padding: 1.5rem; color: var(--color-surface-700); line-height: 1.6; }
+  .h { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; color: var(--color-surface-900); margin-bottom: .375rem; }
+  .s { margin-top: 1.125rem; font-weight: 700; color: var(--color-surface-900); }
+  mark { background: linear-gradient(transparent 8%, var(--color-sun-100) 8% 92%, transparent 92%); color: inherit; }
+  button { margin-top: 1.75rem; min-height: 2.75rem; border-radius: 10px; background: var(--color-brand-700); padding: 0 1.375rem; font-size: .9375rem; font-weight: 600; color: #fff; }
+  button[hidden] { display: none; }
+  button:hover { background: var(--color-brand-800); }
+  .sheet :global(.swap) { animation: swap .45s ease; }
+  @keyframes swap { from { opacity: 0; transform: translateY(8px); } }
+  @media (min-width: 900px) { .pg { grid-template-columns: 22rem 1fr; } .choices { border: 0; border-right: 1px solid var(--color-surface-200); padding: 2rem; } .sheet { padding: 2.5rem 3rem; } }
+  @media (prefers-reduced-motion: reduce) { .sheet :global(.swap) { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pg]').forEach((root) => {
+    const texts: Record<string, string[]> = JSON.parse(root.dataset.texts!);
+    const set = (slot: string, value: number) => {
+      const el = root.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
+      if (el.textContent === texts[slot][value]) return;
+      el.textContent = texts[slot][value];
+      el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+    };
+    const sync = () => {
+      const pick = (name: string) => Number(root.querySelector<HTMLInputElement>(`[name="${name}"]:checked`)!.value);
+      set('spirit', pick('place')); set('extra', pick('place')); set('sanctions', pick('level'));
+    };
+    root.addEventListener('change', sync);
+    sync(); // le navigateur peut restaurer un choix précédent
+    const button = root.querySelector<HTMLButtonElement>('[data-pg-copy]')!, label = button.textContent;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const text = [...root.querySelectorAll('[data-sheet] p')].map((p) => (p.className === 's' ? '\n' : '') + p.textContent!.trim()).join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = button.dataset.copied!;
+        setTimeout(() => { button.textContent = label; }, 1800);
+      } catch { /* presse-papiers refusé : le texte reste sélectionnable */ }
+    });
+  });
+</script>

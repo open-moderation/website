@@ -3,6 +3,8 @@
 // d'un classement à l'autre, pour montrer que ce sont bien les mêmes commentaires. Sans JavaScript : état trié, fixe.
 import { getLocale } from '../i18n/routes';
 import { demoCopy } from '../data/mcpDemo';
+import { nbsp } from '../data/nbsp';
+import { platforms } from '../data/platforms';
 export interface Props { start?: 0 | 1 | 2; lock?: boolean }
 const { start = 0, lock = false } = Astro.props;
 const d = demoCopy[getLocale(Astro.url.pathname)] ?? demoCopy.en;
@@ -13,6 +15,8 @@ const layouts = [
   [[1, 1], [3, 1], [2, 1], [3, 2], [2, 2], [1, 2], [3, 3], [1, 3], [2, 3]],
 ];
 const tint = ['coral', 'lilac', 'sky'];
+const names = ['Léa', 'Tom', 'Inès', 'Marc', 'Nora', 'Paul', 'Sofia', 'Hugo', 'Alma'];
+const nets = [platforms.facebook, platforms.instagram, platforms.site];
 ---
 
 <figure class="mcp-demo" data-mcp-demo data-start={start} data-lock={lock ? '' : undefined} data-layouts={JSON.stringify(layouts)} data-cols={JSON.stringify(d.scenarios.map((s) => s.cols))}>
@@ -30,61 +34,91 @@ const tint = ['coral', 'lilac', 'sky'];
       )}
     </div>
     <div class="ask stack">
-      {d.scenarios.map((s, i) => <p data-q={i} class:list={{ on: i === start }}>{s.q}</p>)}
+      {d.scenarios.map((s, i) => <p data-q={i} class:list={{ on: i === start }}>{nbsp(s.q)}</p>)}
     </div>
     <div class="board">
+      {[1, 2, 3].map((n) => <span class="lane" style={`--c:${n}`} aria-hidden="true" />)}
       {d.scenarios[start].cols.map((c, i) => <p class="col" data-col style={`--c:${i + 1}`}>{c}</p>)}
-      {d.comments.map((c, i) => (
-        <p class={`bubble ${tint[Math.floor(i / 3)]}`} data-bubble style={`--c:${layouts[start][i][0]};--r:${layouts[start][i][1]}`}>{c}</p>
-      ))}
+      {d.comments.map((text, n) => {
+        const net = layouts[2][n][0] - 1;
+        return (
+          <div class="bubble" data-bubble style={`--c:${layouts[start][n][0]};--r:${layouts[start][n][1]}`}>
+            <span class={`avatar ${tint[Math.floor(n / 3)]}`} aria-hidden="true">{names[n][0]}<i style={`background:${nets[net].bg}`}><svg viewBox="0 0 24 24"><path d={nets[net].path} /></svg></i></span>
+            <span class="said"><small>{names[n]} · {d.scenarios[2].cols[net]}</small>{nbsp(text)}</span>
+          </div>
+        );
+      })}
     </div>
-    <div class="out stack" data-out-box>
-      {d.scenarios.map((s, i) => <p data-out={i} class:list={{ on: i === start }}>{s.out}</p>)}
+    <div class="reply">
+      <span class="ai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 3l1.9 5.6a3 3 0 001.9 1.9L20.500 12.400l-5.700 1.900a3 3 0 00-1.900 1.900L11 21.800l-1.900-5.600a3 3 0 00-1.900-1.900L1.500 12.400l5.700-1.900a3 3 0 001.900-1.900z" /></svg></span>
+      <div class="out stack" data-out-box>
+        {d.scenarios.map((s, i) => <p data-out={i} class:list={{ on: i === start }}>{nbsp(s.out)}</p>)}
+        <span class="dots" aria-hidden="true"><i /><i /><i /></span>
+      </div>
     </div>
   </div>
   <figcaption>{d.note}</figcaption>
 </figure>
 
 <style>
-  .stage { border-radius: 28px; background: var(--color-brand-800); padding: 1.25rem; color: #fff; overflow: hidden; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-  .tabs { display: flex; gap: .375rem; overflow-x: auto; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tabs button { flex: none; min-height: 2.5rem; border-radius: 99px; padding: 0 1rem; font-size: .875rem; font-weight: 600; color: #fff; transition: background .25s, color .25s; }
-  .tabs button:hover { background: rgba(255, 255, 255, .14); }
-  .tabs button[aria-pressed='true'] { background: #fff; color: var(--color-brand-800); }
+  .stage { overflow: hidden; border: 1px solid var(--color-surface-200); border-radius: 24px; background: #fff; padding-bottom: 1.25rem; box-shadow: 0 30px 60px -32px rgba(15, 23, 42, .35); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--color-surface-100); background: var(--color-surface-50); padding: .75rem 1rem; }
+  .bar:empty { display: none; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .25rem; }
+  .tabs button { min-height: 2.5rem; border-radius: 99px; padding: 0 1rem; font-size: .875rem; font-weight: 600; color: var(--color-surface-600); transition: background .25s, color .25s, box-shadow .25s; }
+  .tabs button:hover { color: var(--color-surface-900); }
+  .tabs button[aria-pressed='true'] { background: #fff; color: var(--color-brand-700); box-shadow: 0 0 0 1px var(--color-surface-200), 0 4px 10px -6px rgba(15, 23, 42, .35); }
   .pause { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px; }
   .pause[hidden] { display: none; }
-  .pause:hover { background: rgba(255, 255, 255, .14); }
-  .pause svg { width: 1rem; fill: #fff; }
+  .pause:hover { background: var(--color-surface-200); }
+  .pause svg { width: 1rem; fill: var(--color-surface-600); }
   .i-play, .pause.off .i-pause { display: none; }
   .pause.off .i-play { display: block; }
-  button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  button:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: -2px; }
   .stack { display: grid; }
   .stack > p { grid-area: 1 / 1; visibility: hidden; }
   .stack > p.on { visibility: visible; }
-  .ask { margin: 1rem 0 1.5rem; font-family: var(--font-display); font-size: clamp(1.375rem, 3vw, 2.125rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
-  .ask :global(.caret) { display: inline-block; width: .5ch; height: 1em; margin-left: .1em; vertical-align: -.12em; background: var(--color-coral); }
-  .board { display: grid; gap: .5rem; }
-  .col { grid-row: calc((var(--c) - 1) * 4 + 1); font-size: .875rem; font-weight: 600; color: #fff; padding: .5rem .25rem 0; }
-  .bubble { grid-row: calc((var(--c) - 1) * 4 + 1 + var(--r)); justify-self: start; border-radius: 18px 18px 18px 5px; padding: .6rem .95rem; font-size: .9375rem; font-weight: 500; line-height: 1.35; color: var(--color-surface-900); will-change: transform; }
-  .coral { background: #fbcfa4; }
-  .lilac { background: #ddd3ff; }
-  .sky { background: #cfe6ff; }
-  .out { margin-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .28); padding-top: 1rem; font-size: 1.0625rem; line-height: 1.5; transition: opacity .35s, transform .35s; }
-  .out.wait { opacity: 0; transform: translateY(8px); transition-duration: .12s; }
-  figcaption { margin-top: .625rem; text-align: center; font-size: .75rem; color: var(--color-surface-500); }
-  @media (max-width: 767px) {
-    .bar { align-items: flex-start; }
-    .tabs { flex-wrap: wrap; overflow: visible; }
-  }
+  .ask { justify-items: end; align-items: start; margin: 1.25rem 1rem 1.25rem 2.5rem; }
+  .ask p { border-radius: 20px 20px 5px 20px; background: var(--color-brand-700); padding: .75rem 1.125rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: #fff; }
+  .ask :global(.caret) { display: inline-block; width: 2px; height: 1em; margin-left: .15em; vertical-align: -.12em; background: #fff; }
+  .board { display: grid; gap: .5rem; margin-inline: 1rem; }
+  .lane { grid-row: calc((var(--c) - 1) * 4 + 1) / span 4; grid-column: 1; margin-bottom: -.25rem; border-radius: 16px; background: var(--color-surface-100); }
+  .col { grid-column: 1; grid-row: calc((var(--c) - 1) * 4 + 1); padding: .75rem 1rem 0; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; color: var(--color-surface-900); }
+  .bubble { display: flex; align-items: center; gap: .75rem; grid-column: 1; grid-row: calc((var(--c) - 1) * 4 + 1 + var(--r)); margin-inline: .5rem; border-radius: 12px; background: #fff; padding: .625rem .75rem .625rem 10px; box-shadow: 0 1px 2px rgba(15, 23, 42, .08); will-change: transform; }
+  .said { font-size: .9375rem; line-height: 1.35; color: var(--color-surface-800); }
+  .said small { display: block; font-size: .75rem; color: var(--color-surface-500); }
+  .avatar { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 99px; font-size: .8125rem; font-weight: 700; }
+  .avatar i { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 99px; box-shadow: 0 0 0 2px #fff; }
+  .avatar svg { width: 10px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .coral { background: #ffdfc4; color: #8a3b0c; }
+  .lilac { background: #e4dcff; color: #4c2a9c; }
+  .sky { background: #cfe6ff; color: #124a8a; }
+  .reply { display: flex; align-items: flex-start; gap: .75rem; margin: 1.25rem 1rem 0; }
+  .ai { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 99px; background: var(--color-surface-900); }
+  .ai svg { width: 17px; fill: #fff; }
+  .out { align-items: center; min-height: 36px; font-size: 1.0625rem; line-height: 1.5; color: var(--color-surface-900); }
+  .out p { max-width: 62ch; padding-top: .3rem; transition: opacity .4s, transform .4s; }
+  .out.wait p { opacity: 0; transform: translateY(6px); transition-duration: .12s; }
+  .dots { grid-area: 1 / 1; align-self: start; display: flex; gap: .3125rem; padding-top: 15px; opacity: 0; }
+  .wait .dots { opacity: 1; }
+  .dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--color-surface-400); }
+  .wait .dots i { animation: think 1s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: .14s; }
+  .dots i:nth-child(3) { animation-delay: .28s; }
+  @keyframes think { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translateY(-5px); opacity: 1; } }
+  figcaption { margin-top: .75rem; text-align: center; font-size: .75rem; color: var(--color-surface-500); }
   @media (min-width: 768px) {
-    .stage { padding: 1.75rem 2rem 2rem; }
-    .board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem 1.5rem; min-height: 15rem; align-content: start; }
-    .col { grid-column: var(--c); grid-row: 1; border-bottom: 1px solid rgba(255, 255, 255, .28); padding: 0 0 .625rem; font-size: 1rem; }
+    .stage { padding-bottom: 1.75rem; }
+    .bar { padding: .875rem 1.75rem; }
+    .ask { margin: 1.75rem 1.75rem 1.5rem; }
+    .ask p { padding: .875rem 1.375rem; font-size: 1.1875rem; }
+    .board { grid-template: auto repeat(3, minmax(4rem, auto)) / repeat(3, minmax(0, 1fr)); gap: .5rem 1rem; margin-inline: 1.75rem; }
+    .lane { grid-column: var(--c); grid-row: 1 / span 4; margin-bottom: -.5rem; }
+    .col { grid-column: var(--c); grid-row: 1; }
     .bubble { grid-column: var(--c); grid-row: calc(var(--r) + 1); }
+    .reply { margin: 2rem 1.75rem 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .out, .tabs button { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .out p, .tabs button { transition: none; } }
 </style>
 
 <script>
@@ -106,30 +140,29 @@ const tint = ['coral', 'lilac', 'sky'];
       bubbles.forEach((b, n) => { b.style.setProperty('--c', String(layouts[i][n][0])); b.style.setProperty('--r', String(layouts[i][n][1])); });
       heads.forEach((h, n) => { h.textContent = cols[i][n]; });
     };
-    const ease = 'cubic-bezier(.3, 1.25, .5, 1)';
-    // Départ : les commentaires sont en vrac, comme dans la vraie vie.
+    // Une carte se replie sur son avatar, voyage, puis se rouvre : aucun texte n'en recouvre un autre.
+    const open = { clipPath: 'inset(-3px -3px -3px -3px round 14px)' };
+    const dot = { clipPath: 'inset(calc(50% - 22px) calc(100% - 49px) calc(50% - 22px) 5px round 22px)' };
     const board = root.querySelector<HTMLElement>('.board')!;
-    const spot = [[.3, .05], [.02, .2], [.62, .12], [.36, .34], [.66, .42], [.05, .52], [.4, .6], [.7, .72], [.12, .82]];
-    const tilt = [-5, 4, 6, 5, -4, -6, 4, -5, 3];
-    const box = board.getBoundingClientRect();
-    const messy = bubbles.map((b, n) => {
-      const r = b.getBoundingClientRect();
-      const x = Math.min(spot[n][0] * box.width, box.width - r.width) - (r.left - box.left);
-      return `translate(${x}px, ${spot[n][1] * box.height - (r.top - box.top)}px) rotate(${tilt[n]}deg)`;
-    });
-    const scatter = (n: number) => messy[n];
-    // Chaque bulle glisse de sa place actuelle vers la nouvelle.
+    const spot = [[.1, .2], [.46, .08], [.8, .3], [.28, .5], [.62, .46], [.92, .62], [.06, .78], [.44, .84], [.74, .9]];
+    // Départ : les commentaires sont en vrac, comme dans la vraie vie.
+    const scatter = (n: number) => {
+      const b = bubbles[n];
+      return `translate(${spot[n][0] * (board.clientWidth - 60) - b.offsetLeft + board.offsetLeft}px, ${spot[n][1] * board.clientHeight - (b.offsetTop - board.offsetTop) - b.offsetHeight / 2}px)`;
+    };
     const move = (i: number, first: boolean) => {
       const before = bubbles.map((b) => b.getBoundingClientRect());
-      bubbles.forEach((b) => { b.getAnimations().forEach((a) => a.cancel()); b.style.transform = ''; });
-      heads.forEach((h) => { h.style.opacity = ''; });
+      bubbles.forEach((b) => b.getAnimations().forEach((a) => a.cancel()));
       place(i);
       bubbles.forEach((b, n) => {
         const now = b.getBoundingClientRect();
-        const from = first ? scatter(n) : `translate(${before[n].left - now.left}px, ${before[n].top - now.top}px)`;
-        b.animate([{ transform: from }, { transform: 'none' }], { duration: 750, delay: n * 45, easing: ease, fill: 'backwards' });
+        const from = first ? scatter(n) : `translate(${before[n].left - now.left}px, ${before[n].top + before[n].height / 2 - now.top - now.height / 2}px)`;
+        const frames = first
+          ? [{ ...dot, transform: from, easing: 'cubic-bezier(.5, 0, .2, 1)' }, { ...dot, transform: 'none', offset: .65, easing: 'ease-out' }, { ...open, transform: 'none' }]
+          : [{ ...open, transform: from, easing: 'ease-in' }, { ...dot, transform: from, offset: .24, easing: 'cubic-bezier(.5, 0, .2, 1)' }, { ...dot, transform: 'none', offset: .72, easing: 'ease-out' }, { ...open, transform: 'none' }];
+        b.animate(frames, { duration: first ? 1000 : 1250, delay: n * 35, fill: 'backwards' });
       });
-      heads.forEach((h) => h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 }));
+      heads.forEach((h) => { h.style.opacity = ''; h.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { duration: 1000 }); });
     };
     const next = () => {
       clearTimeout(timer);
@@ -156,7 +189,7 @@ const tint = ['coral', 'lilac', 'sky'];
       await wait(200);
       if (id !== run) return;
       move(i, first);
-      await wait(1150);
+      await wait(1600);
       if (id !== run) return;
       outBox.classList.remove('wait');
       next();
@@ -170,7 +203,7 @@ const tint = ['coral', 'lilac', 'sky'];
     tabs.forEach((t, i) => t.addEventListener('click', () => { if (pause && !calm) setPlaying(false); show(i); }));
     if (calm) return;
     if (pause) { pause.hidden = false; pause.addEventListener('click', () => setPlaying(!playing)); }
-    bubbles.forEach((b, n) => { b.style.transform = scatter(n); });
+    bubbles.forEach((b, n) => b.animate([{ ...dot, transform: scatter(n) }, { ...dot, transform: `${scatter(n)} translateY(${n % 2 ? 8 : -8}px)` }], { duration: 1400, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }));
     heads.forEach((h) => { h.style.opacity = '0'; });
     outBox.classList.add('wait');
     let started = false;

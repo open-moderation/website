@@ -1,0 +1,30 @@
+---
+// Face-à-face de deux outils, en tête des comparatifs.
+import { nbsp } from '../data/nbsp';
+export interface Props { a: string; b: string; rows: string[][] }
+const { a, b, rows } = Astro.props;
+---
+
+<div class="fo">
+  <div class="who"><p><i aria-hidden="true">{a[0]}</i>{a}</p><b aria-hidden="true">vs</b><p class="b"><i aria-hidden="true" class:list={{ logo: b === 'OpenModeration' }}>{b === 'OpenModeration' ? <img src="/favicon.svg" alt="" width="38" height="38" /> : b[0]}</i>{b}</p></div>
+  <dl>
+    {rows.map(([label, left, right]) => <div><dt>{label}</dt><dd>{nbsp(left)}</dd><dd>{nbsp(right)}</dd></div>)}
+  </dl>
+</div>
+
+<style>
+  .fo { overflow: hidden; border: 1px solid var(--color-surface-200); border-radius: 24px; background: #fff; box-shadow: 0 30px 60px -32px rgba(15, 23, 42, .35); }
+  .who { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+  .who p { display: grid; justify-items: center; gap: .75rem; padding: 1.75rem 1rem 1.25rem; text-align: center; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 700; letter-spacing: -.01em; color: var(--color-surface-900); }
+  .who i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: var(--color-surface-900); font-style: normal; font-size: 1.75rem; color: #fff; animation: from-left .6s cubic-bezier(.2, .7, .2, 1) both; }
+  .who .b i { background: var(--color-brand-600); animation-name: from-right; }
+  .who .b .logo { border: 1px solid var(--color-surface-200); background: #fff; }
+  .who b { position: absolute; left: 50%; top: 44px; translate: -50%; font-size: .9375rem; color: var(--color-surface-500); }
+  dl > div { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--color-surface-200); padding: .875rem 0 1rem; }
+  dt { grid-column: 1 / -1; padding-bottom: .375rem; text-align: center; font-size: .8125rem; color: var(--color-surface-500); }
+  dd { padding: 0 1.25rem; text-align: center; font-size: .9375rem; font-weight: 500; line-height: 1.4; color: var(--color-surface-800); }
+  dd + dd { border-left: 1px solid var(--color-surface-200); }
+  @keyframes from-left { from { opacity: 0; transform: translateX(-28px) rotate(-8deg); } }
+  @keyframes from-right { from { opacity: 0; transform: translateX(28px) rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) { .who i { animation: none; } }
+</style>
