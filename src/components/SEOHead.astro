@@ -86,6 +86,13 @@ const defaultImage = '/og-image.jpg';
     capture_dead_clicks: true,
     loaded: function (ph) { ph.register({ site: 'openmoderation' }); }
   });
+  // Événements nommés : <a data-ph-event="get_api_key_click" data-ph-source="alternatives-utopia">.
+  // Propriétés : source, href, path. Écouteur délégué, en phase de capture pour partir avant la navigation.
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('[data-ph-event]');
+    if (!a) return;
+    posthog.capture(a.getAttribute('data-ph-event'), { source: a.getAttribute('data-ph-source') || location.pathname, href: a.getAttribute('href'), path: location.pathname }, { send_instantly: true });
+  }, true);
 </script>
 
 <slot name="head-end" />

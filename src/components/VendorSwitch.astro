@@ -1,0 +1,119 @@
+---
+// Quitter Utopia ou Netino : migration avec le vrai code de l'API, coûts publics sourcés, comparatif à trois,
+// objections et appels à l'action suivis dans PostHog (data-ph-event, voir SEOHead). Textes : data/vendorSwitch.ts.
+import CodeBlock from './CodeBlock.astro';
+import { SOURCES, sendCode, vendorSwitch, webhookCode, type VendorKey } from '../data/vendorSwitch';
+import { SIGNUP_URL } from '../data/perspectiveMigration';
+import { getLocale, localizePath } from '../i18n/routes';
+
+interface Props { vendor: VendorKey }
+const { vendor } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
+const c = vendorSwitch[locale] ?? vendorSwitch.en;
+const source = `alternatives-${vendor}`;
+const team = localizePath('/book-a-call', locale);
+const other: VendorKey = vendor === 'utopia' ? 'netino' : 'utopia';
+const names: Record<VendorKey, string> = { utopia: 'Utopia', netino: 'Netino' };
+const wrap = 'mx-auto max-w-5xl px-4 sm:px-6 lg:px-8';
+const h2 = 'text-3xl font-bold tracking-tight text-surface-900 [text-wrap:balance] sm:text-4xl';
+const cell = 'px-4 py-3 align-top sm:px-6';
+const src = (v: VendorKey) => SOURCES[v];
+---
+
+<section id="migrate" class="bg-white py-16 sm:py-20">
+  <div class={wrap}>
+    <h2 class={h2}>{c.migH2[vendor]}</h2>
+    <p class="mt-4 max-w-3xl text-lg text-surface-600">{c.migLede[vendor]}</p>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+      <div class="rounded-2xl bg-surface-50 p-6 ring-1 ring-surface-200">
+        <h3 class="text-lg font-semibold text-surface-900">{c.socialH3}</h3>
+        <p class="mt-2 text-surface-600">{c.socialText}</p>
+      </div>
+      <div class="min-w-0 lg:col-span-2">
+        <h3 class="text-lg font-semibold text-surface-900">{c.siteH3}</h3>
+        <p class="mt-2 text-surface-600">{c.siteText}</p>
+        <div class="mt-4 space-y-4">
+          <CodeBlock code={sendCode} lang="bash" />
+          <CodeBlock code={webhookCode} lang="bash" />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-100 sm:p-8">
+      <h3 class="text-xl font-bold text-surface-900">{c.stepsH3}</h3>
+      <ol class="mt-4 list-decimal space-y-2 pl-5 text-surface-700">{c.steps.map((s) => <li>{s}</li>)}</ol>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+        <a href={SIGNUP_URL} data-ph-event="get_api_key_click" data-ph-source={source} class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500">{c.key}</a>
+        <a href={team} data-ph-event="contact_click" data-ph-source={source} class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700 transition hover:bg-surface-50">{c.team}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-surface-50 py-16 sm:py-20">
+  <div class={wrap}>
+    <h2 class={h2}>{c.costH2}</h2>
+    <p class="mt-4 max-w-3xl text-lg text-surface-600">{c.costLede}</p>
+    <div class="mt-8 overflow-x-auto rounded-2xl bg-white ring-1 ring-surface-200">
+      <table class="!table w-full text-left text-sm">
+        <thead><tr class="bg-surface-100"><th scope="col" class={`${cell} font-semibold text-surface-900`}>{c.plan}</th><th scope="col" class={`${cell} font-semibold text-surface-900`}>{c.volume}</th><th scope="col" class={`${cell} font-semibold text-surface-900`}>{c.price}</th></tr></thead>
+        <tbody class="divide-y divide-surface-200">
+          {[c.free, c.pro, c.ent].map(([p, v, pr]) => (
+            <tr><td class={`${cell} font-medium text-brand-700`}>{p}</td><td class={`${cell} text-surface-700`}>{v}</td><td class={`${cell} font-semibold text-surface-900`}>{pr}</td></tr>
+          ))}
+          {[vendor, other].map((v) => (
+            <tr>
+              <td class={`${cell} font-medium text-surface-900`}>{names[v]}</td>
+              <td class={`${cell} text-surface-500`}>–</td>
+              <td class={`${cell} text-surface-700`}>{c.quote[v]} (<a class="text-brand-600 hover:text-brand-500" href={src(v)[0].url} rel="noopener noreferrer" target="_blank">{c.source}</a>)</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="utopia-netino-openmoderation" class="bg-white py-16 sm:py-20">
+  <div class={wrap}>
+    <h2 class={h2}>{c.vsH2}</h2>
+    <p class="mt-4 max-w-3xl text-lg text-surface-600">{c.vsLede}</p>
+    <div class="mt-8 overflow-x-auto rounded-2xl bg-white ring-1 ring-surface-200">
+      <table class="!table w-full min-w-[40rem] text-left text-sm">
+        <thead><tr class="bg-surface-100"><th scope="col" class={`${cell} font-semibold text-surface-900`}>{c.criterion}</th><th scope="col" class={`${cell} font-semibold text-brand-700`}>OpenModeration</th><th scope="col" class={`${cell} font-semibold text-surface-700`}>Utopia</th><th scope="col" class={`${cell} font-semibold text-surface-700`}>Netino</th></tr></thead>
+        <tbody class="divide-y divide-surface-200">
+          {c.rows.map((r) => (
+            <tr>
+              <th scope="row" class={`${cell} font-medium text-surface-900`}>{r.label}</th>
+              <td class={`${cell} text-surface-900`}>{r.om}</td>
+              <td class={`${cell} text-surface-600`}>{r.utopia || <span class="text-surface-400">{c.notFound}</span>}</td>
+              <td class={`${cell} text-surface-600`}>{r.netino || <span class="text-surface-400">{c.notFound}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 text-sm text-surface-500">
+      {c.source} ({c.checked}){locale === 'fr' ? ' : ' : ': '}{(['utopia', 'netino'] as VendorKey[]).flatMap((v) => src(v)).map((s, i) => <>{i > 0 && ', '}<a class="text-brand-600 hover:text-brand-500" href={s.url} rel="noopener noreferrer" target="_blank">{s.label}</a></>)}.
+    </p>
+  </div>
+</section>
+
+<section class="bg-surface-50 py-16 sm:py-20">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <h2 class={h2}>{c.faqH2}</h2>
+    <div class="mt-8 divide-y divide-surface-200 rounded-2xl bg-white px-6 ring-1 ring-surface-200">
+      {c.faq.map((f) => (
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-surface-900">{f.q}<span class="text-xl text-surface-400 transition group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-surface-600">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href={SIGNUP_URL} data-ph-event="get_api_key_click" data-ph-source={source} class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500">{c.key}</a>
+      <a href={team} data-ph-event="contact_click" data-ph-source={source} class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700 transition hover:bg-surface-50">{c.team}</a>
+    </div>
+  </div>
+</section>
