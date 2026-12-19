@@ -18,13 +18,13 @@ const useCaseJsonLd = {
   "inLanguage": "pl"
 };
 
-const inputModerationExample = `User prompt -> {"input": prompt} -> POST /v1/moderation ->
--> if not flagged -> forward to GPT-4, Claude...
--> if flagged -> return "Content policy violation"`;
+const inputModerationExample = `User prompt -> {"input": prompt} -> POST /v1/moderation
+-> decision.status = "accepted" -> forward to your LLM
+-> decision.status = "rejected" -> return "Content policy violation"`;
 
-const outputModerationExample = `LLM response -> {"input": response} -> POST /v1/moderation ->
--> if not flagged -> display to user
--> if flagged -> show fallback response`;
+const outputModerationExample = `LLM response -> {"input": response} -> POST /v1/moderation
+-> decision.status = "accepted" -> display to user
+-> decision.status = "rejected" -> show fallback response`;
 ---
 
 <BaseLayout title="Moderacja treści AI dla aplikacji opartych na LLM" description="Filtruj wejście i wyjście modeli LLM dzięki weryfikowanej moderacji AI. Chroń aplikację przed prompt injection, szkodliwymi treściami i łamaniem zasad." jsonLd={useCaseJsonLd}>

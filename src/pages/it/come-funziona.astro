@@ -179,57 +179,43 @@ const pageJsonLd = {
 
 const facebookWebhookExample = `// Facebook invia il commento tramite webhook
 {
-  "source": "facebook",
-  "content_id": "comment_123",
-  "author_id": "user_456",
-  "text": "Comment text here...",
-  "metadata": {"post_url": "..."}
+  "uid": "...",
+  "platform": "facebook",
+  "input": "Comment text here...",
+  "authorName": "...",
+  "postTitle": "...",
+  "status": "pending"
 }`;
 
 const moderationResponseExample = `{
-  "results": [{
-    "category": "hate",
-    "score": 0.02,
-    "flagged": false
-  }],
-  "flagged": false,
-  "usage": {
-    "latency_ms": 243
-  }
+  "id": "...",
+  "results": [{ "category": "hate", "score": 0.02 }],
+  "decision": { "status": "accepted" },
+  "mode": "auto"
 }`;
 
 const ruleConfigExample = `// Imposta le soglie di moderazione
 PUT /v1/settings
 
 {
-  "thresholds": {
-    "hate":       { "accepted": 0.3, "rejected": 0.7 },
-    "harassment": { "accepted": 0.3, "rejected": 0.7 },
-    "sexual":     { "accepted": 0.2, "rejected": 0.8 },
-    "violence":   { "accepted": 0.3, "rejected": 0.7 },
-    "self-harm":  { "accepted": 0.2, "rejected": 0.8 },
-    "spam":       { "accepted": 0.4, "rejected": 0.8 }
-  },
-  "actions": {
-    "on_reject": ["hide", "flag_for_review"]
-  }
+  "mode": "mixed",
+  "provider": "llm",
+  "acceptedThreshold": 0.3,
+  "rejectedThreshold": 0.7,
+  "forbiddenWords": ["..."],
+  "suspiciousWords": ["..."]
 }`;
 
 const auditTrailExample = `// Registro di audit completo per ogni commento
+GET /v1/contents/{uid}
+
 {
-  "content_id": "...",
-  "source": "webhook",
-  "platform": "facebook",
-  "status": "actioned",
-  "moderation": {
-    "flagged": true,
-    "results": [...]
-  },
-  "actions": [{
-    "rule": "Hide hate speech",
-    "type": "hide",
-    "status": "executed"
-  }]
+  "content": { "uid": "...", "platform": "facebook", "status": "accepted", "reason": "..." },
+  "moderationResults": [
+    { "source": "manual", "previousStatus": "rejected", "status": "accepted", "userName": "...", "notes": "...", "createdAt": "..." },
+    { "mode": "auto", "status": "rejected", "provider": "llm", "model": "...", "createdAt": "..." }
+  ],
+  "moderationResultsTotal": 2
 }`;
 const codes = [facebookWebhookExample, moderationResponseExample, ruleConfigExample, auditTrailExample];
 ---

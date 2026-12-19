@@ -15,29 +15,24 @@ const pageJsonLd = {
   "isPartOf": { "@id": "https://www.openmoderation.com/#website" }
 };
 
-const wordpressConfig = `POST /v1/sources
+const wordpressConfig = `POST /v1/sources/wordpress
 
 {
-  "name": "My WordPress Blog",
-  "platform": "wordpress",
-  "credentials": {
-    "siteUrl": "https://myblog.com",
-    "username": "wp-admin",
-    "appPassword": "xxxx xxxx xxxx xxxx"
-  },
-  "features": ["execute_actions"]
+  "siteUrl": "https://myblog.com",
+  "username": "wp-admin",
+  "applicationPassword": "xxxx xxxx xxxx xxxx"
 }`;
 
-const webhookReceive = `POST /v1/webhooks/receive
+const webhookReceive = `POST /v1/contents
 
 {
-  "source": "custom_platform",
-  "content_id": "post_789",
-  "author_id": "user_012",
-  "text": "Content to moderate...",
-  "metadata": {
-    "custom_field": "value"
-  }
+  "input": "Content to moderate...",
+  "content": {
+    "uid": "post_789",
+    "platform": "custom_platform",
+    "metadata": { "custom_field": "value" }
+  },
+  "author": { "id": "user_012" }
 }`;
 ---
 
