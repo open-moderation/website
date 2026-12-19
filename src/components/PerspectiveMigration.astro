@@ -1,0 +1,69 @@
+---
+// Fin de Perspective API : code avant/après, correspondance des champs, parcours « obtenir une clé » et liens croisés.
+// Inclus par PerspectiveShutdown, donc présent sur /alternatives/perspective-api et sur le guide de migration (8 langues).
+import CodeBlock from './CodeBlock.astro';
+import { API_DOCS_URL, FIELDS, migration, perspectiveAfter, perspectiveBefore, SIGNUP_URL } from '../data/perspectiveMigration';
+import { getLocale, localizePath } from '../i18n/routes';
+
+const locale = getLocale(Astro.url.pathname);
+const m = migration[locale] ?? migration.en;
+const here = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+  [localizePath('/alternatives/perspective-api', locale), m.alternative],
+  [localizePath('/blog/perspective-api-migration-guide', locale), m.guide],
+  [localizePath('/content-moderation-api', locale), m.contentApi],
+  [localizePath('/text-moderation-api', locale), m.textApi],
+  [localizePath('/pricing', locale), m.pricing],
+].filter(([href]) => href !== here);
+---
+
+<section id="migrate-code" class="bg-white py-16 sm:py-20">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl font-bold tracking-tight text-surface-900 sm:text-4xl">{m.h2}</h2>
+    <p class="mt-4 max-w-3xl text-lg text-surface-600">{m.lede}</p>
+
+    <div class="mt-8 grid min-w-0 gap-6 lg:grid-cols-2">
+      <div class="min-w-0">
+        <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-surface-500">{m.before}</p>
+        <CodeBlock code={perspectiveBefore(locale)} lang="javascript" />
+      </div>
+      <div class="min-w-0">
+        <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-brand-700">{m.after}</p>
+        <CodeBlock code={perspectiveAfter(locale)} lang="javascript" />
+      </div>
+    </div>
+
+    <h3 class="mt-12 text-xl font-bold text-surface-900">{m.fieldsH3}</h3>
+    <div class="mt-4 overflow-x-auto rounded-2xl bg-white ring-1 ring-surface-200">
+      <table class="!table w-full text-left text-sm">
+        <thead><tr class="bg-surface-100"><th scope="col" class="px-4 py-3 font-semibold text-surface-900 sm:px-6">{m.from}</th><th scope="col" class="px-4 py-3 font-semibold text-brand-700 sm:px-6">{m.to}</th></tr></thead>
+        <tbody class="divide-y divide-surface-200">
+          {FIELDS.map(([a, b], i) => (
+            <tr>
+              <td class="px-4 py-3 align-top font-mono text-surface-700 [overflow-wrap:anywhere] sm:px-6">{a}</td>
+              <td class="px-4 py-3 align-top sm:px-6"><code class="font-mono font-semibold text-brand-700 [overflow-wrap:anywhere]">{b}</code><span class="mt-1 block text-surface-600">{m.fieldNotes[i]}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-12 rounded-2xl bg-brand-50 p-6 ring-1 ring-brand-100 sm:p-8">
+      <h3 class="text-xl font-bold text-surface-900">{m.stepsH3}</h3>
+      <ol class="mt-4 list-decimal space-y-2 pl-5 text-surface-700">
+        {m.steps.map((s) => <li>{s}</li>)}
+      </ol>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+        <a href={SIGNUP_URL} data-cta="perspective-get-key" class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500">{m.key}</a>
+        <a href={API_DOCS_URL} rel="noopener" class="inline-flex items-center justify-center rounded-lg border border-surface-300 bg-white px-6 py-3 text-sm font-semibold text-surface-700 transition hover:bg-surface-50">{m.docs}</a>
+      </div>
+    </div>
+
+    <h3 class="mt-12 text-lg font-bold text-surface-900">{m.linksH3}</h3>
+    <ul class="mt-4 flex flex-wrap gap-3">
+      {links.map(([href, label]) => (
+        <li><a href={href} class="inline-block rounded-full border border-surface-200 bg-white px-4 py-2 text-sm text-surface-700 transition hover:border-brand-300 hover:text-brand-600">{label}</a></li>
+      ))}
+    </ul>
+  </div>
+</section>

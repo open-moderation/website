@@ -12,7 +12,7 @@ const pageJsonLd = {
       "@type": "WebPage",
       "@id": "https://www.openmoderation.com/de/text-moderation-api",
       "url": "https://www.openmoderation.com/de/text-moderation-api",
-      "name": "Text-Moderation-API: Kommentare, Chats und Nachrichten moderieren",
+      "name": "Text-Moderation-API: Toxizität und Hassrede erkennen",
       "description": "Eine Text-Moderation-API, die toxische Kommentare, Chatnachrichten und Nutzerbewertungen filtert: unsere eigene, gegengeprüfte KI, eigene Regeln, doppelte Schwellenwerte und DSA-Audit-Trail.",
       "inLanguage": "de",
       "isPartOf": { "@id": "https://www.openmoderation.com/#website" }
@@ -36,15 +36,15 @@ curl -X POST https://api.openmoderation.com/v1/moderation \\
   -H "Content-Type: application/json" \\
   -d '{
     "input": "Nutzerkommentar hier",
-    "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"],
-    "threshold": 0.5
+    "moderation": { "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"] }
   }'
 
 # Antwort (standardisiertes Format)
 {
-  "flagged": false,
-  "results": [{ "category": "harassment", "score": 0.03, "flagged": false }],
-  "usage": { "latency_ms": 212 }
+  "id": "...",
+  "results": [{ "category": "harassment", "score": 0.03 }],
+  "decision": { "status": "accepted" },
+  "mode": "auto"
 }`;
 
 const useCases = [
@@ -83,8 +83,8 @@ const faqItems = [
 ---
 
 <BaseLayout
-  title="Text-Moderation-API: Kommentare, Chats & Nachrichten moderieren"
-  description="Text-Moderation-API mit eigener, gegengeprüfter KI. Toxische Kommentare, Chat-Spam und Datenlecks automatisch ausblenden. Kostenlos starten."
+  title="Text-Moderation-API: Toxizität und Hassrede erkennen"
+  description="Toxizität, Hassrede, Belästigung und Spam in Kommentaren und Chats per API-Aufruf erkennen. Scores plus Entscheidung. Kostenlos bis 1.000 pro Monat."
   jsonLd={pageJsonLd}
 >
   <Breadcrumb items={[{ label: "Startseite", href: "/de" }, { label: "Text-Moderation-API" }]} />
@@ -95,7 +95,7 @@ const faqItems = [
         Für Entwickler: REST-API + Konsole
       </div>
       <h1 class="text-4xl font-bold tracking-tight text-surface-900 sm:text-5xl">
-        Eine Text-Moderation-API, die mehr kann als Scores vergeben.
+        Eine Text-Moderation-API, die Toxizität und Hassrede erkennt und entscheidet.
       </h1>
       <p class="mx-auto mt-4 max-w-2xl text-lg text-surface-500">
         Ein einziger Endpunkt moderiert jeden Text (Kommentare, Chats, Nachrichten, Bewertungen) mit unserer eigenen KI,

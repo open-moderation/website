@@ -11,7 +11,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "Google Perspective API Sunset: Migration Guide for Forums",
-  "description": "Perspective API is sunsetting in late 2026. Learn what this means for your forum and how to migrate to OpenModeration before the deadline.",
+  "description": "Perspective API stops on December 31, 2026. Migration checklist, attribute mapping and before/after code to move your forum to OpenModeration.",
   "datePublished": "2026-06-12",
   "dateModified": "2026-12-15",
   "author": { "@type": "Organization", "name": "OpenModeration", "url": "https://www.openmoderation.com" },
@@ -25,7 +25,7 @@ const articleJsonLd = {
 };
 ---
 
-<BaseLayout title="Google Perspective API Sunset: Migration Guide for Forums" description="Perspective API is sunsetting in late 2026. Learn what this means for your forum and how to migrate to OpenModeration before the deadline." jsonLd={articleJsonLd}>
+<BaseLayout title="Google Perspective API Sunset: Migration Guide for Forums" description="Perspective API stops on December 31, 2026. Migration checklist, attribute mapping and before/after code to move your forum to OpenModeration." jsonLd={articleJsonLd}>
 <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: "Perspective API Migration" }]} />
   <GlossaryAutoLink>
   <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
@@ -103,7 +103,7 @@ const articleJsonLd = {
       <ol>
         <li><strong>Audit your current usage.</strong> Count daily API calls, identify which categories you use, and measure your latency requirements. This gives you a baseline for the new setup.</li>
         <li><strong>Choose a replacement architecture.</strong> A moderation platform like OpenModeration keeps your integration stable while the AI behind it improves.</li>
-        <li><strong>Map categories.</strong> Map your existing Perspective categories to the equivalent in your new provider. For example, Perspective's TOXICITY maps to categories like hate and harassment in most modern systems.</li>
+        <li><strong>Map categories.</strong> Map your existing Perspective categories to the equivalent in your new provider. With OpenModeration, TOXICITY becomes <code>toxicity</code>, INSULT becomes <code>harassment</code> and IDENTITY_ATTACK becomes <code>hate</code>. The <a href="#migrate-code" class="text-brand-600 hover:text-brand-500">full table and the code are below</a>.</li>
         <li><strong>Retune thresholds.</strong> Different providers score differently. Run both systems in parallel for a week to calibrate your thresholds.</li>
         <li><strong>Update your integration.</strong> Replace your Perspective API call with the new API endpoint. With OpenModeration, this is a single POST /v1/moderation call.</li>
         <li><strong>Cut over.</strong> Point production traffic to the new system. If the new service does not answer, hold comments for review instead of publishing them unchecked.</li>
@@ -147,8 +147,9 @@ const articleJsonLd = {
         Perspective API stops answering after December 31, 2026. If you have little time, start with the most important step: decide what your site does when no score comes back. Holding comments for review protects your readers while you test the replacement and set your thresholds.
       </p>
       <p>
-        For a complete guide to setting up OpenModeration, visit our documentation. Your
-        first integration takes about 30 minutes.
+        The code to swap and the field-by-field table are just below. For every parameter, see the
+        <a href="https://api.openmoderation.com/docs" class="text-brand-600 hover:text-brand-500" rel="noopener">API reference</a>,
+        and <a href="https://app.openmoderation.com/signup" class="text-brand-600 hover:text-brand-500">create a free account</a> to get your key.
       </p>
     </div>
   </article>

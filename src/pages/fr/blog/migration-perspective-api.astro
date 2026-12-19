@@ -11,7 +11,7 @@ const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "Fin de Google Perspective API : guide de migration pour les forums",
-  "description": "Perspective API s'arrête fin 2026. Ce que cela change pour votre forum et comment migrer vers OpenModeration avant l'échéance.",
+  "description": "Perspective API s'arrête le 31 décembre 2026. Étapes de migration, correspondance des attributs et code avant/après pour passer à OpenModeration.",
   "inLanguage": "fr",
   "datePublished": "2026-06-12",
   "dateModified": "2026-12-15",
@@ -26,7 +26,7 @@ const articleJsonLd = {
 };
 ---
 
-<BaseLayout title="Fin de Perspective API : guide de migration pour les forums" description="Perspective API s'arrête fin 2026. Ce que cela change pour votre forum et comment migrer vers OpenModeration avant l'échéance." jsonLd={articleJsonLd}>
+<BaseLayout title="Fin de Perspective API : guide de migration pour les forums" description="Perspective API s'arrête le 31 décembre 2026. Étapes de migration, correspondance des attributs et code avant/après pour passer à OpenModeration." jsonLd={articleJsonLd}>
 <Breadcrumb items={[{ label: "Accueil", href: "/fr" }, { label: "Blog", href: "/fr/blog" }, { label: "Migration depuis Perspective API" }]} />
   <GlossaryAutoLink>
   <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
@@ -104,7 +104,7 @@ const articleJsonLd = {
       <ol>
         <li><strong>Faites l'état des lieux de votre usage actuel.</strong> Comptez vos appels d'API quotidiens, identifiez les catégories que vous utilisez et mesurez vos exigences de latence. Vous disposerez ainsi d'une base de référence pour la nouvelle configuration.</li>
         <li><strong>Choisissez une architecture de remplacement.</strong> Une plateforme de modération comme OpenModeration garde votre intégration stable, même quand le moteur d'IA évolue derrière.</li>
-        <li><strong>Faites correspondre les catégories.</strong> Associez vos catégories Perspective actuelles à leurs équivalents dans votre nouvel outil. Par exemple, la catégorie TOXICITY de Perspective correspond, dans la plupart des systèmes modernes, à des catégories comme la haine et le harcèlement.</li>
+        <li><strong>Faites correspondre les catégories.</strong> Associez vos catégories Perspective actuelles à leurs équivalents dans votre nouvel outil. Avec OpenModeration, TOXICITY devient <code>toxicity</code>, INSULT devient <code>harassment</code> et IDENTITY_ATTACK devient <code>hate</code>. Le <a href="#migrate-code" class="text-brand-600 hover:text-brand-500">tableau complet et le code sont plus bas</a>.</li>
         <li><strong>Réajustez les seuils.</strong> Chaque outil calcule ses scores à sa manière. Faites tourner les deux systèmes en parallèle pendant une semaine pour calibrer vos seuils.</li>
         <li><strong>Mettez à jour votre intégration.</strong> Remplacez l'appel à Perspective API par le nouvel endpoint. Avec OpenModeration, il s'agit d'un unique appel POST /v1/moderation.</li>
         <li><strong>Basculez.</strong> Dirigez le trafic de production vers le nouveau système. Si le nouveau service ne répond pas, mettez les commentaires en attente plutôt que de les publier sans contrôle.</li>
@@ -149,8 +149,9 @@ const articleJsonLd = {
         Perspective API ne répondra plus après le 31 décembre 2026. Si vous avez peu de temps, commencez par le plus important : décidez de ce que fait votre site quand aucun score n'arrive. Mettre les commentaires en attente protège vos lecteurs pendant que vous testez le remplaçant et réglez vos seuils.
       </p>
       <p>
-        Pour un guide complet de mise en place d'OpenModeration, consultez notre documentation. La première
-        intégration prend environ 30 minutes.
+        Le code à remplacer et le tableau champ par champ sont juste en dessous. Pour chaque paramètre, consultez la
+        <a href="https://api.openmoderation.com/docs" class="text-brand-600 hover:text-brand-500" rel="noopener">référence de l'API</a>,
+        et <a href="https://app.openmoderation.com/signup" class="text-brand-600 hover:text-brand-500">créez un compte gratuit</a> pour obtenir votre clé.
       </p>
     </div>
   </article>

@@ -12,14 +12,13 @@ const locale = getLocale(Astro.url.pathname);
 const L = (p: string) => localizePath(p, locale);
 
 const migrationCode = `# Voor: Perspective API
-const result = await fetch('https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze', ...)
+POST https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=...
+{ "comment": { "text": "..." }, "requestedAttributes": { "TOXICITY": {} } }
 
 # Na: OpenModeration
-const result = await fetch('https://api.openmoderation.com/v1/moderation', {
-  method: 'POST',
-  headers: { 'Authorization': 'Bearer om_key_...' },
-  body: JSON.stringify({ input: text })
-})`;
+POST https://api.openmoderation.com/v1/moderation
+Authorization: Bearer om_key_...
+{ "input": "...", "moderation": { "categories": ["toxicity"] } }`;
 
 const title = "Perspective API stopt: alternatieven en overstappen";
 const description = "De Perspective API stopt op 31 december 2026. Wat er verandert bij Coral, Discourse of je eigen site, passende categorieën en alternatieven.";
@@ -93,7 +92,7 @@ const jsonLd = {
         </div>
         <div class="rounded-xl border border-surface-200 bg-surface-50 p-6">
           <h4 class="mb-2 text-sm font-semibold text-surface-900">Snel overstappen: voor en na</h4>
-          <CodeBlock code={migrationCode} lang="bash" />
+          <CodeBlock code={migrationCode} lang="http" />
         </div>
       </div>
     </div>

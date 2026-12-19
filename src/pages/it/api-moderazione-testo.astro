@@ -12,7 +12,7 @@ const pageJsonLd = {
       "@type": "WebPage",
       "@id": "https://www.openmoderation.com/it/api-moderazione-testo",
       "url": "https://www.openmoderation.com/it/api-moderazione-testo",
-      "name": "API di moderazione del testo: modera commenti, chat e messaggi",
+      "name": "API di moderazione del testo: tossicità e discorsi d'odio",
       "description": "Un'API di moderazione del testo che filtra commenti tossici, messaggi in chat e recensioni degli utenti: la nostra IA verificata da altri modelli dietro un unico endpoint, regole personalizzate, doppia soglia e registri di audit DSA.",
       "inLanguage": "it",
       "isPartOf": { "@id": "https://www.openmoderation.com/#website" }
@@ -37,15 +37,15 @@ curl -X POST https://api.openmoderation.com/v1/moderation \\
   -H "Content-Type: application/json" \\
   -d '{
     "input": "user comment here",
-    "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"],
-    "threshold": 0.5
+    "moderation": { "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"] }
   }'
 
 # Risposta (formato standardizzato)
 {
-  "flagged": false,
-  "results": [{ "category": "harassment", "score": 0.03, "flagged": false }],
-  "usage": { "latency_ms": 212 }
+  "id": "...",
+  "results": [{ "category": "harassment", "score": 0.03 }],
+  "decision": { "status": "accepted" },
+  "mode": "auto"
 }`;
 
 const useCases = [
@@ -84,8 +84,8 @@ const faqItems = [
 ---
 
 <BaseLayout
-  title="API di moderazione del testo: commenti, chat e messaggi"
-  description="API di moderazione del testo basata sulla nostra IA, verificata da altri modelli. Nascondi commenti tossici, spam e dati personali con regole su misura."
+  title="API di moderazione del testo: tossicità e discorsi d'odio"
+  description="Rileva tossicità, incitamento all'odio, molestie e spam in commenti e chat con una chiamata API. Punteggi e decisione. Gratis fino a 1.000 al mese."
   jsonLd={pageJsonLd}
 >
   <Breadcrumb items={[{ label: "Home", href: "/it" }, { label: "API di moderazione del testo" }]} />

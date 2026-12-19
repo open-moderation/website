@@ -12,7 +12,7 @@ const pageJsonLd = {
       "@type": "WebPage",
       "@id": "https://www.openmoderation.com/es/api-moderacion-texto",
       "url": "https://www.openmoderation.com/es/api-moderacion-texto",
-      "name": "API de moderación de texto: modera comentarios, chats y mensajes",
+      "name": "API de moderación de texto: toxicidad y discurso de odio",
       "description": "API de moderación de texto para comentarios, chats y reseñas: nuestra propia IA tras un único endpoint, reglas propias, doble umbral y auditoría DSA.",
       "inLanguage": "es",
       "isPartOf": { "@id": "https://www.openmoderation.com/#website" }
@@ -37,15 +37,15 @@ curl -X POST https://api.openmoderation.com/v1/moderation \\
   -H "Content-Type: application/json" \\
   -d '{
     "input": "user comment here",
-    "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"],
-    "threshold": 0.5
+    "moderation": { "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"] }
   }'
 
 # Respuesta (formato estandarizado)
 {
-  "flagged": false,
-  "results": [{ "category": "harassment", "score": 0.03, "flagged": false }],
-  "usage": { "latency_ms": 212 }
+  "id": "...",
+  "results": [{ "category": "harassment", "score": 0.03 }],
+  "decision": { "status": "accepted" },
+  "mode": "auto"
 }`;
 
 const useCases = [
@@ -84,8 +84,8 @@ const faqItems = [
 ---
 
 <BaseLayout
-  title="API de moderación de texto: comentarios, chats y mensajes"
-  description="API de moderación de texto con nuestra propia IA, contrastada por otros modelos. Oculta comentarios tóxicos, spam y datos personales, con auditoría DSA."
+  title="API de moderación de texto: toxicidad y discurso de odio"
+  description="Detecta toxicidad, discurso de odio, acoso y spam en comentarios y chats con una llamada API. Puntuaciones y decisión. Gratis hasta 1000 al mes."
   jsonLd={pageJsonLd}
 >
   <Breadcrumb items={[{ label: "Inicio", href: "/es" }, { label: "API de moderación de texto" }]} />

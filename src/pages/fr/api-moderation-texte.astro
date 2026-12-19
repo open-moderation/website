@@ -12,7 +12,7 @@ const pageJsonLd = {
       "@type": "WebPage",
       "@id": "https://www.openmoderation.com/fr/api-moderation-texte",
       "url": "https://www.openmoderation.com/fr/api-moderation-texte",
-      "name": "API de modération de texte : commentaires, chat et messages",
+      "name": "API de modération de texte : toxicité et discours haineux",
       "description": "Une API de modération de texte qui filtre les commentaires toxiques, les messages de chat et les avis d'utilisateurs : notre propre IA arbitrée par d'autres modèles, un seul point d'accès, règles sur mesure, double seuil et journal d'audit DSA.",
       "inLanguage": "fr",
       "isPartOf": { "@id": "https://www.openmoderation.com/#website" }
@@ -37,15 +37,15 @@ curl -X POST https://api.openmoderation.com/v1/moderation \\
   -H "Content-Type: application/json" \\
   -d '{
     "input": "user comment here",
-    "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"],
-    "threshold": 0.5
+    "moderation": { "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"] }
   }'
 
 # Réponse (format standardisé)
 {
-  "flagged": false,
-  "results": [{ "category": "harassment", "score": 0.03, "flagged": false }],
-  "usage": { "latency_ms": 212 }
+  "id": "...",
+  "results": [{ "category": "harassment", "score": 0.03 }],
+  "decision": { "status": "accepted" },
+  "mode": "auto"
 }`;
 
 const useCases = [
@@ -84,8 +84,8 @@ const faqItems = [
 ---
 
 <BaseLayout
-  title="API de modération de texte : commentaires, chat et messages"
-  description="Une API de modération de texte portée par notre IA, arbitrée par d'autres modèles. Masquez commentaires toxiques, spam et données personnelles. Audit DSA."
+  title="API de modération de texte : toxicité et discours haineux"
+  description="Détectez toxicité, discours haineux, harcèlement et spam dans vos commentaires en un appel API. Scores et décision. Gratuit jusqu'à 1 000 par mois."
   jsonLd={pageJsonLd}
 >
   <Breadcrumb items={[{ label: "Accueil", href: "/fr" }, { label: "API de modération de texte" }]} />
@@ -96,7 +96,7 @@ const faqItems = [
         Pour les développeurs : API REST et console
       </div>
       <h1 class="text-4xl font-bold tracking-tight text-surface-900 sm:text-5xl">
-        Une API de modération de texte qui transforme les scores en décisions.
+        Une API de modération de texte qui détecte la toxicité et la haine, puis décide.
       </h1>
       <p class="mx-auto mt-4 max-w-2xl text-lg text-surface-500">
         Un seul point d'accès envoie chaque texte (commentaires, chat, messages, avis) vers notre propre IA de modération,

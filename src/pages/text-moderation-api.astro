@@ -12,7 +12,7 @@ const pageJsonLd = {
       "@type": "WebPage",
       "@id": "https://www.openmoderation.com/text-moderation-api",
       "url": "https://www.openmoderation.com/text-moderation-api",
-      "name": "Text Moderation API: Moderate Comments, Chat & Messages",
+      "name": "Text Moderation API: Toxicity and Hate Speech Detection",
       "description": "A text moderation API that filters toxic comments, chat messages and user reviews: our own cross-checked AI, custom rules, dual thresholds and DSA audit trails.",
       "isPartOf": { "@id": "https://www.openmoderation.com/#website" }
     },
@@ -35,15 +35,15 @@ curl -X POST https://api.openmoderation.com/v1/moderation \\
   -H "Content-Type: application/json" \\
   -d '{
     "input": "user comment here",
-    "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"],
-    "threshold": 0.5
+    "moderation": { "categories": ["hate", "harassment", "sexual", "violence", "self-harm", "spam"] }
   }'
 
 # Response (standardized format)
 {
-  "flagged": false,
-  "results": [{ "category": "harassment", "score": 0.03, "flagged": false }],
-  "usage": { "latency_ms": 212 }
+  "id": "...",
+  "results": [{ "category": "harassment", "score": 0.03 }],
+  "decision": { "status": "accepted" },
+  "mode": "auto"
 }`;
 
 const useCases = [
@@ -82,8 +82,8 @@ const faqItems = [
 ---
 
 <BaseLayout
-  title="Text Moderation API: Moderate Comments, Chat & Messages"
-  description="A text moderation API backed by our own AI, cross-checked by other models. Hide toxic comments, chat spam and PII with custom rules and DSA audit trails."
+  title="Text Moderation API: Toxicity and Hate Speech Detection"
+  description="Detect toxicity, hate speech, harassment and spam in comments and chat with one API call. Scores plus a decision. Free up to 1,000 comments a month."
   canonical="https://www.openmoderation.com/text-moderation-api"
   jsonLd={pageJsonLd}
 >
@@ -95,7 +95,7 @@ const faqItems = [
         For developers: REST API and dashboard
       </div>
       <h1 class="text-4xl font-bold tracking-tight text-surface-900 sm:text-5xl">
-        A text moderation API that acts on the score.
+        A text moderation API that catches toxicity and hate speech, then acts on it.
       </h1>
       <p class="mx-auto mt-4 max-w-2xl text-lg text-surface-500">
         One endpoint moderates comments, chat, messages and reviews with our own AI,
